@@ -2,6 +2,7 @@ import { workerClient } from './rpc.mjs';
 import { models, modelWeights, cacheName, modelURL } from './models.mjs';
 import { documentPages, audioSamples, readBlob, warmFileWorker, clearFileWorkers, validName, localDownload } from './files.mjs';
 import { approvedCall, tools } from './tools.mjs';
+import { reviewInvoice, invoiceRoutingTools, routingPrompt, readRoutingProposal } from './invoice-review.mjs';
 
 const element = id => document.getElementById(id);
 function setStatus(value, tone = '') {
@@ -65,6 +66,11 @@ function update() {
     ? 'Runs the model in a Linux guest in this browser.'
     : 'Runs the model directly in a browser worker.';
   element('export-tools').hidden = !result;
+  const hasDocument = result?.records.some(record => record.source === 'pdf-text' || record.source === 'mirage-ocr');
+  element('invoice-review').hidden = !hasDocument;
+  element('check-invoice').disabled = busy || stopped || !ownsWorkspace;
+  element('compare-needle').hidden = !result?.invoiceReview;
+  element('compare-needle').disabled = busy || stopped || !ownsWorkspace;
 }
 
 async function refreshStates() {
@@ -228,6 +234,8 @@ function resetResults() {
   element('raw-result').open = false;
   element('export-tools').open = false;
   element('empty-result').hidden = false;
+  element('invoice-outcome').textContent = '';
+  element('needle-outcome').textContent = '';
 }
 
 function recordText(record) {
@@ -341,6 +349,42 @@ element('run').onclick = () => start(async signal => {
       ? { selectionToResultMs: performance.now() - fileSelectedAt } : {}),
     records };
   show(proposed ? { ...result, proposedTool: { name: proposed.name, arguments: proposed.args } } : result);
+});
+
+element('check-invoice').onclick = () => {
+  if (!result || active || stopped || !ownsWorkspace) return;
+  const review = reviewInvoice(result.records.map(record => recordText(record) ?? ''));
+  const { needleInvoiceProposal, ...documentResult } = result;
+  result = { ...documentResult, invoiceReview: review };
+  element('invoice-outcome').textContent = [review.label, ...review.issues].join('\n');
+  element('needle-outcome').textContent = '';
+  show(result);
+  update();
+};
+
+element('compare-needle').onclick = () => start(async signal => {
+  const review = result?.invoiceReview;
+  if (!review) return;
+  element('needle-outcome').textContent = 'Testing Needle…';
+  try {
+    await unload();
+    await loadModel('Needle', signal);
+    signal.throwIfAborted();
+    const response = await engine.call('propose', { prompt: routingPrompt(review), tools: invoiceRoutingTools });
+    const suggestion = readRoutingProposal(response.raw);
+    const matchesChecks = suggestion.decision === review.decision;
+    result = { ...result, needleInvoiceProposal: { ...response, ...suggestion, matchesChecks } };
+    element('needle-outcome').textContent = 'Needle suggests ' + suggestion.label + '. ' +
+      (matchesChecks ? 'Matches the invoice checks.' : 'Disagrees with the invoice checks. Follow the checks.');
+    setStatus('Needle comparison complete.');
+    show(result);
+  } catch (error) {
+    if (!signal.aborted) element('needle-outcome').textContent = 'Needle comparison failed. Use the invoice checks.';
+    else element('needle-outcome').textContent = 'Needle comparison cancelled.';
+    throw error;
+  } finally {
+    if (!signal.aborted && selected === 'Needle') await unload();
+  }
 });
 
 element('approve').onclick = () => start(async () => {
