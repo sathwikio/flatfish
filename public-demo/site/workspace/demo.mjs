@@ -126,6 +126,12 @@ function resetOutput() {
   el('issues').replaceChildren();
 }
 
+function clearRunResults() {
+  resetOutput();
+  renderMetrics();
+  status('Results cleared. Run again to create a new result.');
+}
+
 function showTask(task) {
   if (active || task === currentTask) return;
   currentTask = task;
@@ -461,11 +467,14 @@ el('clear-cache').onclick = () => run(async () => {
 void refreshModels().catch(() => { el('model-message').textContent = 'Model cache is unavailable in this browser.'; });
 
 el('copy').onclick = async () => {
+  const copiedOutput = outputText;
   try {
-    await navigator.clipboard.writeText(outputText.join('\n\n'));
+    await navigator.clipboard.writeText(copiedOutput.join('\n\n'));
+    if (outputText !== copiedOutput) return;
     el('copy').textContent = 'Copied';
     el('copy-status').textContent = 'Text copied to the clipboard.';
   } catch {
+    if (outputText !== copiedOutput) return;
     el('copy-status').textContent = 'Copy failed. Select the text and use your copy shortcut.';
     status('Copy failed. Select the text and use your copy shortcut.', true);
   }
@@ -499,10 +508,12 @@ el('suspend').onclick = () => run(async () => {
 }, { modelAction: true });
 el('reboot').onclick = () => run(async () => {
   stopRuntime();
+  clearRunResults();
   await startGuest();
 }, { modelAction: true });
 el('reset').onclick = () => run(async () => {
   stopRuntime();
   runtime = 'wasm';
+  clearRunResults();
   el('model-message').textContent = 'Runtime reset. Load a model for the next run.';
 }, { modelAction: true });
