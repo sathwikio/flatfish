@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Extract PDF and image text in your browser with Flatfish.">
+  <title>Flatfish · Document review</title>
+  <link rel="stylesheet" href="./flatfish.css">
+  <script type="module" src="./workspace/demo.mjs"></script>
+</head>
+<body>
+  <header class="mast"><div class="shell">Flatfish <span>Browser demo</span></div></header>
+  <main class="shell">
+    <header class="intro">
+      <h1>Document to text</h1>
+      <p>Read digital PDFs directly. Use Mirage OCR for scans and images.</p>
+    </header>
+    <div class="layout">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title">Choose a document</h2>
+        <label for="document">PDF, PNG, or JPEG</label>
+        <input type="file" id="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="limits">
+        <p class="muted" id="limits">Up to 20 pages and 25 MB. The first OCR run downloads about 22 MB of model data.</p>
+        <div class="controls">
+          <button id="extract" class="primary" type="button" disabled>Extract text</button>
+          <button id="cancel" type="button" hidden>Cancel</button>
+        </div>
+        <div class="samples">
+          <p>Try a sample</p>
+          <button id="sample-invoice" type="button">Digital invoice</button>
+          <button id="sample-scan" type="button">Scanned page</button>
+        </div>
+        <p class="muted privacy">This demo processes your document in Chrome. The website serves the app and model files.</p>
+      </section>
+      <section class="panel output" aria-labelledby="output-title">
+        <h2 id="output-title">Extracted text</h2>
+        <p id="status" role="status">Choose a file or try a sample.</p>
+        <progress id="progress" aria-label="Pages processed" hidden></progress>
+        <div id="pages"></div>
+        <section id="review" hidden aria-labelledby="review-title">
+          <h3 id="review-title">Invoice review</h3>
+          <p class="muted">For the sample CAD layout. Check the original document before acting.</p>
+          <button id="check" type="button">Check invoice</button>
+          <p id="review-status" role="status"></p>
+          <ul id="issues"></ul>
+        </section>
+      </section>
+    </div>
+    <footer><a href="./third-party.txt">Software and model credits</a></footer>
+  </main>
+</body>
+</html>

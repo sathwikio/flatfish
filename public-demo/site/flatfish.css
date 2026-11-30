@@ -1,0 +1,46 @@
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #172c27; background: #eef3ee; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button, input { font: inherit; }
+button, input[type="file"] { border: 1px solid #b0c2b8; background: #fff; color: #173a32; border-radius: .45rem; padding: .55rem .75rem; max-width: 100%; }
+button { cursor: pointer; font-weight: 650; }
+button:disabled { opacity: .55; cursor: default; }
+button:hover:not(:disabled) { background: #e5f0e8; }
+:focus-visible { outline: 3px solid #236bba; outline-offset: 3px; }
+.shell { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+.mast { background: #143a31; color: #fff; }
+.mast .shell { padding-block: .85rem; font-size: 1.1rem; font-weight: 750; }
+.mast span { margin-left: .8rem; color: #d4e9d9; font-size: .84rem; font-weight: 500; }
+.intro { padding-block: 2.6rem 1.5rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -.06em; line-height: 1.05; }
+.intro p { margin-top: .6rem; color: #465e54; }
+.layout { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.panel { background: #fbfdf9; border: 1px solid #d0dfd2; border-radius: 1rem; padding: 1.25rem; min-width: 0; }
+h2 { font-size: 1.28rem; letter-spacing: -.025em; margin-bottom: .7rem; }
+label, .samples p { display: block; font-weight: 650; margin-bottom: .35rem; }
+input[type="file"] { width: 100%; font-size: .86rem; }
+.muted { color: #4a6257; font-size: .87rem; margin: .55rem 0; }
+.controls, .samples { margin-top: 1rem; }
+.samples button { margin: 0 .2rem .35rem 0; }
+.privacy { margin: .85rem 0 0; }
+.primary { background: #155444; border-color: #155444; color: #fff; }
+.primary:hover:not(:disabled) { background: #0c4235; }
+.output { min-height: 15rem; }
+#status { color: #405a50; margin-bottom: .6rem; }
+#status[data-error="true"] { color: #852a23; }
+progress { accent-color: #155444; width: 100%; }
+.page, #review { margin-top: .9rem; border: 1px solid #d0dfd2; border-radius: .55rem; }
+.page h3, #review h3 { padding: .55rem .8rem; background: #eaf2e9; font-size: .92rem; border-radius: .55rem .55rem 0 0; }
+.page p { padding: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+#review > :not(h3) { margin: .65rem .8rem; }
+#review-status { font-weight: 750; }
+#issues:empty, #review-status:empty { display: none; }
+footer { padding: 1.2rem 0 2rem; font-size: .86rem; }
+a { color: #155444; }
+@media (max-width: 720px) {
+  .shell { width: calc(100% - 1.5rem); }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-top: 1.7rem; }
+}

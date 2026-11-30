@@ -1,0 +1,8 @@
+Flatfish uses PDF.js from Mozilla, Cactus Runtime 4.2.2 and the Mirage model from Cactus Compute.
+These upstream components use Apache License 2.0. See LICENSE-APACHE-2.0.txt and vendor/pdfjs/LICENSE.txt.
+
+https://github.com/mozilla/pdf.js
+https://huggingface.co/Cactus-Compute/cactus
+https://huggingface.co/Cactus-Compute/mirage
+
+Flatfish serves the pinned runtime and weights without modifications. The sample documents are synthetic.
