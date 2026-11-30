@@ -46,7 +46,7 @@ export async function modelWeights(name, signal, progress) {
   signal.throwIfAborted();
   if (!cached) await cache.put(url, new Response(weights));
   signal.throwIfAborted();
-  return weights;
+  return { weights, fromCache: Boolean(cached) };
 }
 
 export async function verifyModel(name, weights) {

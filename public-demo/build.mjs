@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 const engine = 'https://huggingface.co/Cactus-Compute/cactus/resolve/7a7cdaecce37d83bea9060a1b8be81daba02c00c/releases/4.2.2/wasm/';
@@ -34,4 +34,20 @@ for (const [path, url, expected] of assets) {
   await mkdir(dirname(join('dist', path)), { recursive: true });
   await writeFile(join('dist', path), bytes);
   console.log('Verified ' + path);
+}
+
+// Copy the browser SDK. The kernel and guest disk come from the file picker.
+const guestRoot = process.env.FLATFISH_UNKERNEL_ROOT ?? 'node_modules/unkernel';
+const guestDestination = 'dist/vendor/unkernel';
+await mkdir(join(guestDestination, 'dist', '_chunks'), { recursive: true });
+for (const name of ['LICENSE-MIT', 'THIRD-PARTY.md']) {
+  await cp(join(guestRoot, name), join(guestDestination, name));
+}
+for (const name of ['web.mjs', 'virgl.mjs']) {
+  await cp(join(guestRoot, 'dist', name), join(guestDestination, 'dist', name));
+}
+for (const name of await readdir(join(guestRoot, 'dist', '_chunks'))) {
+  if (name.endsWith('.mjs')) {
+    await cp(join(guestRoot, 'dist', '_chunks', name), join(guestDestination, 'dist', '_chunks', name));
+  }
 }

@@ -3,92 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Run document extraction, speech transcription, and tool suggestions in your browser with Flatfish.">
-  <title>Flatfish · Browser AI workspace</title>
+  <meta name="description" content="Run Cactus models in your browser and measure each run.">
+  <title>Flatfish</title>
   <link rel="stylesheet" href="./flatfish.css">
   <script type="module" src="./workspace/demo.mjs"></script>
 </head>
 <body>
-  <header class="mast"><div class="shell mast-inner"><div>Flatfish <span>Browser AI workspace</span></div><nav aria-label="Page"><a href="#models">Models</a><a href="#runtime">Runtime &amp; credits</a></nav></div></header>
-  <main class="shell">
-    <header class="intro">
-      <h1>Run Cactus in Chrome</h1>
-      <p>Read documents, transcribe audio, and test tool suggestions on your device.</p>
-    </header>
-    <div class="layout">
-      <section class="panel inputs" aria-labelledby="input-title">
-        <h2 id="input-title">Choose a task</h2>
-        <div class="task-controls" role="group" aria-label="Task">
-          <button id="task-doc" type="button" aria-pressed="true">Documents</button>
-          <button id="task-audio" type="button" aria-pressed="false">Audio</button>
-          <button id="task-needle" type="button" aria-pressed="false">Tool suggestions</button>
+  <a class="skip" href="#workbench">Skip to workbench</a>
+  <header class="masthead">
+    <h1>flatfish</h1>
+    <a href="https://github.com/sathwikio/flatfish">Source <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="workbench">
+    <nav aria-label="Workbench">
+      <button id="task-doc" type="button" aria-pressed="true" aria-controls="panel-doc">Documents</button>
+      <button id="task-audio" type="button" aria-pressed="false" aria-controls="panel-audio">Audio</button>
+      <button id="task-needle" type="button" aria-pressed="false" aria-controls="panel-needle">Tool suggestions</button>
+    </nav>
+
+    <section class="runtime" aria-labelledby="runtime-title">
+      <div class="runtime-bar">
+        <h2 id="runtime-title">Runtime</h2>
+        <div class="runtime-options" role="group" aria-label="Select runtime">
+          <button id="runtime-wasm" type="button" aria-pressed="true">Browser worker · default</button>
+          <button id="runtime-linux" type="button" aria-pressed="false">Stock Unkernel · Linux</button>
         </div>
-        <section id="panel-doc" aria-label="Document input">
-          <label for="document">PDF, PNG, or JPEG</label>
-          <input type="file" id="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="limits">
-          <p class="muted" id="limits">Up to 20 pages and 25 MB. Digital PDFs with usable text skip OCR.</p>
-          <button id="extract" class="primary" type="button" disabled>Extract text</button>
-          <div class="samples">
-            <button id="sample-invoice" type="button">Try digital invoice</button>
-            <button id="sample-scan" type="button">Try scanned page</button>
-          </div>
-        </section>
-        <section id="panel-audio" aria-label="Audio input" hidden>
-          <label for="audio">16-bit PCM WAV</label>
-          <input type="file" id="audio" accept=".wav,audio/wav,audio/x-wav" aria-describedby="audio-limits">
-          <p class="muted" id="audio-limits">Up to 10 minutes and 25 MB.</p>
-          <button id="transcribe" class="primary" type="button" disabled>Transcribe</button>
-          <div class="samples"><button id="sample-audio" type="button">Try a speech sample</button></div>
-        </section>
-        <section id="panel-needle" aria-label="Tool suggestion input" hidden>
-          <label for="prompt">Describe an invoice review case</label>
-          <textarea id="prompt" rows="4" maxlength="600" placeholder="The invoice is missing a total due."></textarea>
-          <p class="muted">Needle suggests one of two review routes. The demo displays the suggestion without executing a tool.</p>
-          <button id="suggest" class="primary" type="button" disabled>Get suggestion</button>
-          <div class="samples"><button id="sample-needle" type="button">Try a missing total</button></div>
-        </section>
-        <button id="cancel" type="button" hidden>Cancel</button>
-        <p class="muted privacy">Files and prompts are processed in the browser. The website serves the app, sample files, and model weights.</p>
-      </section>
-      <section class="panel output" aria-labelledby="output-title">
-        <h2 id="output-title">Extracted text</h2>
-        <p id="status" role="status">Choose a file or try a sample.</p>
-        <progress id="progress" aria-label="Pages processed" hidden></progress>
-        <div id="pages"></div>
-        <section id="review" hidden aria-labelledby="review-title">
-          <h3 id="review-title">Invoice review</h3>
-          <p class="muted">For the sample CAD layout. Check the original document before acting.</p>
-          <button id="check" type="button">Check invoice</button>
-          <button id="compare" type="button" hidden>Compare Needle suggestion</button>
-          <p id="review-status" role="status"></p>
-          <ul id="issues"></ul>
-          <p id="needle-review" role="status"></p>
-        </section>
-      </section>
-    </div>
-    <section id="models" class="panel section" aria-labelledby="models-title">
-      <h2 id="models-title">Model manager</h2>
-      <p class="muted">Load a model before you need it. One model stays in memory per tab. Downloaded weights can stay cached in Chrome.</p>
-      <div class="model-list">
-        <div><h3>Mirage</h3><p class="muted">OCR · 22 MB</p><span id="state-Mirage" class="model-state">Checking cache…</span><button id="load-Mirage" type="button">Load Mirage</button></div>
-        <div><h3>Whistle</h3><p class="muted">Speech to text · 17 MB</p><span id="state-Whistle" class="model-state">Checking cache…</span><button id="load-Whistle" type="button">Load Whistle</button></div>
-        <div><h3>Needle</h3><p class="muted">Tool suggestions · 35 MB</p><span id="state-Needle" class="model-state">Checking cache…</span><button id="load-Needle" type="button">Load Needle</button></div>
+        <span id="runtime-status" role="status">Browser worker selected</span>
+        <div class="runtime-actions">
+          <button id="suspend" type="button" disabled>Suspend</button>
+          <button id="reboot" type="button" disabled>Reboot guest</button>
+          <button id="reset" type="button">Reset runtime</button>
+        </div>
       </div>
-      <button id="clear-cache" type="button">Clear model cache</button>
+      <p class="muted">Suspend pauses the guest. Reboot and reset unload the model and keep cached weights. Reset selects Browser worker.</p>
+      <div id="guest-setup" hidden>
+        <label for="guest-files">Select guest files</label>
+        <input id="guest-files" type="file" multiple aria-describedby="guest-help">
+        <button id="start-guest" type="button" disabled>Start guest</button>
+        <p id="guest-help" class="muted">Use unkernel.wasm, debian.erofs, guest-bridge, and libcactus.so from the Flatfish device test. You can select the files in more than one step.</p>
+        <p id="guest-file-status" class="muted" role="status"></p>
+      </div>
+    </section>
+
+    <section class="inputs" aria-label="Run input">
+      <div id="panel-doc" class="input-row">
+        <label class="file-picker" id="document-zone">
+          <span>Choose PDF or image</span>
+          <input type="file" id="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="limits">
+        </label>
+        <span id="document-name" class="file-name" aria-live="polite">No file selected</span>
+        <label class="check"><input type="checkbox" id="force-ocr"> Force OCR</label>
+        <button id="extract" class="primary" type="button" disabled>Run</button>
+        <details class="samples">
+          <summary>Sample files</summary>
+          <div>
+            <button id="sample-invoice" type="button">Invoice PDF</button>
+            <button id="sample-scan" type="button">Five-page scanned PDF</button>
+            <button id="sample-image" type="button">Scanned image</button>
+          </div>
+        </details>
+        <span class="sr-only" id="limits">PDF, PNG, or JPEG. Up to 20 pages and 25 MB.</span>
+      </div>
+      <div id="panel-audio" class="input-row" hidden>
+        <label class="file-picker" id="audio-zone">
+          <span>Choose WAV file</span>
+          <input type="file" id="audio" accept=".wav,audio/wav,audio/x-wav" aria-describedby="audio-limits">
+        </label>
+        <span id="audio-name" class="file-name" aria-live="polite">No file selected</span>
+        <button id="transcribe" class="primary" type="button" disabled>Run</button>
+        <button id="sample-audio" class="text-button input-end" type="button">Sample recording</button>
+        <span class="sr-only" id="audio-limits">16-bit PCM WAV. Up to 10 minutes and 25 MB.</span>
+      </div>
+      <div id="panel-needle" class="input-row" hidden>
+        <label for="prompt">Invoice review case</label>
+        <textarea id="prompt" rows="2" maxlength="600" placeholder="The invoice is missing a total due." aria-describedby="needle-limit"></textarea>
+        <button id="suggest" class="primary" type="button" disabled>Run</button>
+        <button id="sample-needle" class="text-button input-end" type="button">Sample case</button>
+        <span id="needle-limit" class="muted">Needle suggests a review route for you to check.</span>
+      </div>
+      <button id="cancel" type="button" hidden>Cancel run</button>
+    </section>
+
+    <section class="output" aria-labelledby="output-title">
+      <div class="section-heading">
+        <h2 id="output-title">Extracted text</h2>
+        <button id="copy" class="text-button" type="button" disabled>Copy text</button>
+      </div>
+      <p id="status" class="muted" role="status">Choose a document or try a sample.</p>
+      <progress id="progress" aria-label="Pages processed" hidden></progress>
+      <div id="pages"></div>
+      <p id="copy-status" class="sr-only" role="status"></p>
+      <section id="review" hidden aria-label="Invoice review">
+        <div class="review-actions"><button id="check" type="button">Check invoice</button><button id="compare" type="button" hidden>Compare Needle suggestion</button></div>
+        <p id="review-status" role="status"></p>
+        <ul id="issues"></ul>
+        <p id="needle-review" role="status"></p>
+      </section>
+      <p id="ocr-note" class="muted" hidden>Review the text against your document. OCR can make mistakes.</p>
+    </section>
+
+    <section class="metrics" aria-label="Run metrics">
+      <dl>
+        <div><dt>Total</dt><dd id="metric-total">—</dd></div>
+        <div><dt>Inference</dt><dd id="metric-inference">—</dd></div>
+        <div><dt>Weights</dt><dd id="metric-weights">—</dd></div>
+        <div><dt>Startup</dt><dd id="metric-init">—</dd></div>
+      </dl>
+      <span id="run-state" data-state="idle">Idle</span>
+      <details class="metric-details">
+        <summary>Timing details</summary>
+        <div>
+          <p id="run-input"></p>
+          <p id="run-model"></p>
+          <p>Total includes file preparation. Inference measures time inside Cactus. Weights includes download or cache access and checksum verification. Startup includes worker or guest initialization if needed.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="models" class="models" aria-labelledby="models-title">
+      <div class="section-heading">
+        <h2 id="models-title">Models</h2>
+        <button id="clear-cache" class="text-button" type="button">Clear cache</button>
+      </div>
+      <ul class="model-list">
+        <li><span>Mirage · OCR</span><span id="state-Mirage" class="model-state">Checking cache…</span><button id="load-Mirage" type="button" aria-label="Load Mirage">Load</button></li>
+        <li><span>Whistle · Speech to text</span><span id="state-Whistle" class="model-state">Checking cache…</span><button id="load-Whistle" type="button" aria-label="Load Whistle">Load</button></li>
+        <li><span>Needle · Review suggestions</span><span id="state-Needle" class="model-state">Checking cache…</span><button id="load-Needle" type="button" aria-label="Load Needle">Load</button></li>
+      </ul>
       <p id="model-message" class="muted" role="status"></p>
     </section>
-    <section id="runtime" class="panel section" aria-labelledby="runtime-title">
-      <h2 id="runtime-title">Runtime &amp; credits</h2>
-      <p>This public demo runs Cactus WebAssembly in a browser worker. A worker lets Chrome run inference in the background while the page stays responsive.</p>
-      <p><strong>Unkernel</strong> compiles the Linux kernel to WebAssembly. The full Flatfish workspace can boot a Debian guest in Chrome and run the Linux build of Cactus inside it. The public demo uses the direct browser runtime.</p>
-      <ul class="credit-list">
-        <li><a href="https://github.com/sathwikio/flatfish">Flatfish on GitHub</a> (private repo)</li>
-        <li><a href="https://github.com/pithings/unkernel">Unkernel on GitHub</a></li>
-        <li><a href="https://github.com/cactus-compute/cactus">Cactus Compute on GitHub</a></li>
-        <li><a href="https://github.com/mozilla/pdf.js">Mozilla PDF.js on GitHub</a></li>
-      </ul>
-    </section>
-    <footer><a href="./third-party.txt">Software and model licenses</a></footer>
   </main>
+
+  <footer>
+    <p>Unkernel runs a Linux guest in the browser. The browser worker runs Cactus WebAssembly directly.</p>
+    <nav aria-label="Credits">
+      <a href="https://github.com/sathwikio/flatfish">Flatfish</a><a href="https://github.com/cactus-compute/cactus">Cactus Compute</a><a href="https://github.com/pithings/unkernel">Unkernel</a><a href="https://github.com/mozilla/pdf.js">PDF.js</a><a href="./third-party.txt">Licenses</a>
+    </nav>
+  </footer>
 </body>
 </html>

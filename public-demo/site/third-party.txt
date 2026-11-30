@@ -12,7 +12,7 @@ https://huggingface.co/Cactus-Compute/mirage
 https://huggingface.co/Cactus-Compute/whistle
 https://huggingface.co/Cactus-Compute/needle3
 
-Unkernel is a separate runtime option in the full Flatfish workspace.
+Flatfish uses the Unkernel browser SDK under the MIT license. See vendor/unkernel/LICENSE-MIT and vendor/unkernel/THIRD-PARTY.md. Flatfish accepts the kernel and guest files from the local device test.
 https://github.com/pithings/unkernel
 
 The sample documents and speech are synthetic.
