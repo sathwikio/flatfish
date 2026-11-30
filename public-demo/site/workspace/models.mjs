@@ -1,5 +1,7 @@
 export const models = {
-  Mirage: { mask: 4, method: 'ocr', file: 'mirage.cact', hash: '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237' },
+  Mirage: { mask: 4, file: 'mirage.cact', hash: '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237' },
+  Whistle: { mask: 2, file: 'whistle.cact', hash: 'b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb' },
+  Needle: { mask: 1, file: 'needle3.cact', hash: 'c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38' },
 };
 export const cacheName = 'flatfish-public-model-v1';
 

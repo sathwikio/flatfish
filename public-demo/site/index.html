@@ -3,34 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Extract PDF and image text in your browser with Flatfish.">
-  <title>Flatfish · Document review</title>
+  <meta name="description" content="Run document extraction, speech transcription, and tool suggestions in your browser with Flatfish.">
+  <title>Flatfish · Browser AI workspace</title>
   <link rel="stylesheet" href="./flatfish.css">
   <script type="module" src="./workspace/demo.mjs"></script>
 </head>
 <body>
-  <header class="mast"><div class="shell">Flatfish <span>Browser demo</span></div></header>
+  <header class="mast"><div class="shell mast-inner"><div>Flatfish <span>Browser AI workspace</span></div><nav aria-label="Page"><a href="#models">Models</a><a href="#runtime">Runtime &amp; credits</a></nav></div></header>
   <main class="shell">
     <header class="intro">
-      <h1>Document to text</h1>
-      <p>Read digital PDFs directly. Use Mirage OCR for scans and images.</p>
+      <h1>Run Cactus in Chrome</h1>
+      <p>Read documents, transcribe audio, and test tool suggestions on your device.</p>
     </header>
     <div class="layout">
-      <section class="panel" aria-labelledby="input-title">
-        <h2 id="input-title">Choose a document</h2>
-        <label for="document">PDF, PNG, or JPEG</label>
-        <input type="file" id="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="limits">
-        <p class="muted" id="limits">Up to 20 pages and 25 MB. The first OCR run downloads about 22 MB of model data.</p>
-        <div class="controls">
+      <section class="panel inputs" aria-labelledby="input-title">
+        <h2 id="input-title">Choose a task</h2>
+        <div class="task-controls" role="group" aria-label="Task">
+          <button id="task-doc" type="button" aria-pressed="true">Documents</button>
+          <button id="task-audio" type="button" aria-pressed="false">Audio</button>
+          <button id="task-needle" type="button" aria-pressed="false">Tool suggestions</button>
+        </div>
+        <section id="panel-doc" aria-label="Document input">
+          <label for="document">PDF, PNG, or JPEG</label>
+          <input type="file" id="document" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" aria-describedby="limits">
+          <p class="muted" id="limits">Up to 20 pages and 25 MB. Digital PDFs with usable text skip OCR.</p>
           <button id="extract" class="primary" type="button" disabled>Extract text</button>
-          <button id="cancel" type="button" hidden>Cancel</button>
-        </div>
-        <div class="samples">
-          <p>Try a sample</p>
-          <button id="sample-invoice" type="button">Digital invoice</button>
-          <button id="sample-scan" type="button">Scanned page</button>
-        </div>
-        <p class="muted privacy">This demo processes your document in Chrome. The website serves the app and model files.</p>
+          <div class="samples">
+            <button id="sample-invoice" type="button">Try digital invoice</button>
+            <button id="sample-scan" type="button">Try scanned page</button>
+          </div>
+        </section>
+        <section id="panel-audio" aria-label="Audio input" hidden>
+          <label for="audio">16-bit PCM WAV</label>
+          <input type="file" id="audio" accept=".wav,audio/wav,audio/x-wav" aria-describedby="audio-limits">
+          <p class="muted" id="audio-limits">Up to 10 minutes and 25 MB.</p>
+          <button id="transcribe" class="primary" type="button" disabled>Transcribe</button>
+          <div class="samples"><button id="sample-audio" type="button">Try a speech sample</button></div>
+        </section>
+        <section id="panel-needle" aria-label="Tool suggestion input" hidden>
+          <label for="prompt">Describe an invoice review case</label>
+          <textarea id="prompt" rows="4" maxlength="600" placeholder="The invoice is missing a total due."></textarea>
+          <p class="muted">Needle suggests one of two review routes. The demo displays the suggestion without executing a tool.</p>
+          <button id="suggest" class="primary" type="button" disabled>Get suggestion</button>
+          <div class="samples"><button id="sample-needle" type="button">Try a missing total</button></div>
+        </section>
+        <button id="cancel" type="button" hidden>Cancel</button>
+        <p class="muted privacy">Files and prompts are processed in the browser. The website serves the app, sample files, and model weights.</p>
       </section>
       <section class="panel output" aria-labelledby="output-title">
         <h2 id="output-title">Extracted text</h2>
@@ -41,12 +59,36 @@
           <h3 id="review-title">Invoice review</h3>
           <p class="muted">For the sample CAD layout. Check the original document before acting.</p>
           <button id="check" type="button">Check invoice</button>
+          <button id="compare" type="button" hidden>Compare Needle suggestion</button>
           <p id="review-status" role="status"></p>
           <ul id="issues"></ul>
+          <p id="needle-review" role="status"></p>
         </section>
       </section>
     </div>
-    <footer><a href="./third-party.txt">Software and model credits</a></footer>
+    <section id="models" class="panel section" aria-labelledby="models-title">
+      <h2 id="models-title">Model manager</h2>
+      <p class="muted">Load a model before you need it. One model stays in memory per tab. Downloaded weights can stay cached in Chrome.</p>
+      <div class="model-list">
+        <div><h3>Mirage</h3><p class="muted">OCR · 22 MB</p><span id="state-Mirage" class="model-state">Checking cache…</span><button id="load-Mirage" type="button">Load Mirage</button></div>
+        <div><h3>Whistle</h3><p class="muted">Speech to text · 17 MB</p><span id="state-Whistle" class="model-state">Checking cache…</span><button id="load-Whistle" type="button">Load Whistle</button></div>
+        <div><h3>Needle</h3><p class="muted">Tool suggestions · 35 MB</p><span id="state-Needle" class="model-state">Checking cache…</span><button id="load-Needle" type="button">Load Needle</button></div>
+      </div>
+      <button id="clear-cache" type="button">Clear model cache</button>
+      <p id="model-message" class="muted" role="status"></p>
+    </section>
+    <section id="runtime" class="panel section" aria-labelledby="runtime-title">
+      <h2 id="runtime-title">Runtime &amp; credits</h2>
+      <p>This public demo runs Cactus WebAssembly in a browser worker. A worker lets Chrome run inference in the background while the page stays responsive.</p>
+      <p><strong>Unkernel</strong> compiles the Linux kernel to WebAssembly. The full Flatfish workspace can boot a Debian guest in Chrome and run the Linux build of Cactus inside it. The public demo uses the direct browser runtime.</p>
+      <ul class="credit-list">
+        <li><a href="https://github.com/sathwikio/flatfish">Flatfish on GitHub</a> (private repo)</li>
+        <li><a href="https://github.com/pithings/unkernel">Unkernel on GitHub</a></li>
+        <li><a href="https://github.com/cactus-compute/cactus">Cactus Compute on GitHub</a></li>
+        <li><a href="https://github.com/mozilla/pdf.js">Mozilla PDF.js on GitHub</a></li>
+      </ul>
+    </section>
+    <footer><a href="./third-party.txt">Software and model licenses</a></footer>
   </main>
 </body>
 </html>

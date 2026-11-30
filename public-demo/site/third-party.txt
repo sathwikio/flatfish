@@ -1,8 +1,18 @@
-Flatfish uses PDF.js from Mozilla, Cactus Runtime 4.2.2 and the Mirage model from Cactus Compute.
-These upstream components use Apache License 2.0. See LICENSE-APACHE-2.0.txt and vendor/pdfjs/LICENSE.txt.
+Flatfish by Sathwik Golamari
+https://github.com/sathwikio/flatfish (private source repository)
+
+Flatfish uses PDF.js from Mozilla and Cactus Runtime 4.2.2 from Cactus Compute.
+The Mirage, Whistle, and Needle 3 model files and runtime are served without modifications.
+The upstream components use Apache License 2.0. See LICENSE-APACHE-2.0.txt and vendor/pdfjs/LICENSE.txt.
 
 https://github.com/mozilla/pdf.js
+https://github.com/cactus-compute/cactus
 https://huggingface.co/Cactus-Compute/cactus
 https://huggingface.co/Cactus-Compute/mirage
+https://huggingface.co/Cactus-Compute/whistle
+https://huggingface.co/Cactus-Compute/needle3
 
-Flatfish serves the pinned runtime and weights without modifications. The sample documents are synthetic.
+Unkernel is a separate runtime option in the full Flatfish workspace.
+https://github.com/pithings/unkernel
+
+The sample documents and speech are synthetic.
