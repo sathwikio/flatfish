@@ -1,0 +1,16 @@
+node_modules/
+vendor/cactus/
+results/
+/*.cact
+/*.whl
+/*.partial
+/cactus.h
+/libcactus.so
+/libcactus.dylib
+/debian.erofs
+/guest-bridge
+/mirage-probe
+/mirage-probe-mac
+/fixture/*.rgb
+/.cactus-*-backup.*/
+.DS_Store

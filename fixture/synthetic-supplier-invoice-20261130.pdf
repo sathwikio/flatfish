@@ -1,0 +1,83 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 2999 >>
+stream
+0.07 0.27 0.24 rg 48 728 516 5 re f
+BT /F2 23 Tf 0.07 0.27 0.24 rg 1 0 0 1 48 691 Tm (Harbour Paper Supply) Tj ET
+BT /F1 12 Tf 0.26 0.33 0.38 rg 1 0 0 1 48 667 Tm (Synthetic supplier invoice) Tj ET
+BT /F2 21 Tf 0.10 0.17 0.21 rg 1 0 0 1 461 691 Tm (INVOICE) Tj ET
+0.79 0.83 0.84 rg 48 645 516 0.6 re f
+BT /F2 11 Tf 0.10 0.17 0.21 rg 1 0 0 1 48 615 Tm (Invoice number) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 175 615 Tm (INV-2026-0147) Tj ET
+BT /F2 11 Tf 0.10 0.17 0.21 rg 1 0 0 1 48 590 Tm (Invoice date) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 175 590 Tm (2026-11-30) Tj ET
+BT /F2 11 Tf 0.10 0.17 0.21 rg 1 0 0 1 48 565 Tm (Bill to) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 175 565 Tm (Northline Workshop) Tj ET
+BT /F2 11 Tf 0.10 0.17 0.21 rg 1 0 0 1 390 615 Tm (Due date) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 474 615 Tm (2026-12-30) Tj ET
+BT /F2 11 Tf 0.10 0.17 0.21 rg 1 0 0 1 390 590 Tm (Currency) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 474 590 Tm (CAD) Tj ET
+0.89 0.94 0.92 rg 48 501 516 29 re f
+BT /F2 11 Tf 0.07 0.27 0.24 rg 1 0 0 1 57 511 Tm (Item) Tj ET
+BT /F2 11 Tf 0.07 0.27 0.24 rg 1 0 0 1 143 511 Tm (Description) Tj ET
+BT /F2 11 Tf 0.07 0.27 0.24 rg 1 0 0 1 359 511 Tm (Qty) Tj ET
+BT /F2 11 Tf 0.07 0.27 0.24 rg 1 0 0 1 409 511 Tm (Unit price) Tj ET
+BT /F2 11 Tf 0.07 0.27 0.24 rg 1 0 0 1 497 511 Tm (Amount) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 57 475 Tm (BX-104) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 143 475 Tm (Shipping cartons) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 359 475 Tm (24) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 409 475 Tm (2.75) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 497 475 Tm (66.00) Tj ET
+0.79 0.83 0.84 rg 48 462 516 0.6 re f
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 57 438 Tm (LB-210) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 143 438 Tm (Thermal label rolls) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 359 438 Tm (8) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 409 438 Tm (12.40) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 497 438 Tm (99.20) Tj ET
+0.79 0.83 0.84 rg 48 425 516 0.6 re f
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 57 401 Tm (TP-330) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 143 401 Tm (Packing tape) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 359 401 Tm (12) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 409 401 Tm (4.15) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 497 401 Tm (49.80) Tj ET
+0.79 0.83 0.84 rg 48 388 516 0.6 re f
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 373 352 Tm (Subtotal) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 497 352 Tm (215.00) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 373 326 Tm (HST \(13%\)) Tj ET
+BT /F1 12 Tf 0.10 0.17 0.21 rg 1 0 0 1 497 326 Tm (27.95) Tj ET
+0.07 0.27 0.24 rg 360 274 204 35 re f
+BT /F2 13 Tf 1 1 1 rg 1 0 0 1 373 287 Tm (Total due) Tj ET
+BT /F2 13 Tf 1 1 1 rg 1 0 0 1 497 287 Tm (242.95) Tj ET
+0.79 0.83 0.84 rg 48 95 516 0.6 re f
+BT /F2 10 Tf 0.26 0.33 0.38 rg 1 0 0 1 48 72 Tm (SYNTHETIC TEST DOCUMENT - DO NOT PAY) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3447
+%%EOF

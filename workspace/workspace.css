@@ -1,0 +1,29 @@
+:root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; background: #121315; color: #efefef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { max-width: 1200px; margin: auto; padding: 1rem; }
+header, .row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+header { justify-content: space-between; border-bottom: 1px solid #38383d; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.45rem; }
+h2 { font-size: 1.12rem; }
+a { color: #c8d5ff; }
+main > output { display: block; margin-bottom: .7rem; overflow-wrap: anywhere; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.panel { background: #191a1e; border: 1px solid #38383d; border-radius: .45rem; min-width: 0; padding: 1rem; }
+.models { margin-bottom: 1rem; }
+.models > .row { justify-content: space-between; }
+.model-buttons, .export { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.model-buttons { margin: .7rem 0; }
+button, input, select, textarea { font: inherit; color: inherit; background: #23252a; border: 1px solid #52545b; border-radius: .3rem; padding: .45rem .65rem; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+button:focus-visible, a:focus-visible { outline: 2px solid #c4d6ff; outline-offset: 3px; }
+button.ready { background: #184e38; border-color: #64c59b; }
+.danger { border-color: #b66b6b; }
+label { display: grid; gap: .2rem; margin: .55rem 0; min-width: 0; }
+input, textarea { width: 100%; min-width: 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; min-height: 7rem; background: #111214; padding: .65rem; border-radius: .25rem; }
+dialog { max-width: 33rem; border: 1px solid #797b82; background: #191a1e; border-radius: .4rem; }
+dialog p { margin: .7rem 0; }
+@media (max-width: 700px) { .columns { grid-template-columns: 1fr; } }

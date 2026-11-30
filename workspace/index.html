@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cactus Workspace · Document OCR</title>
+  <link rel="stylesheet" href="./document.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">▤</span>Cactus Workspace</a>
+      <nav aria-label="Workspace">
+        <a href="#main">Document OCR</a>
+        <a href="#workspace-tools">Workspace tools</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <div class="intro">
+      <h1>Document to text</h1>
+      <p>Extract embedded PDF text or use Mirage to read scans and images.</p>
+    </div>
+
+    <div class="workspace-grid">
+      <section class="panel setup" aria-labelledby="document-title">
+        <h2 id="document-title">Document</h2>
+        <label class="field" for="file" id="file-label">PDF or image</label>
+        <input type="file" id="file" aria-describedby="file-help" accept="image/*,application/pdf,.pdf">
+        <p class="hint" id="file-help">Up to 64 MiB and 100 PDF pages.</p>
+
+        <div id="extraction-options">
+          <label class="field" for="extraction-mode">Text extraction</label>
+          <select id="extraction-mode">
+            <option value="auto">Automatic · PDF text first</option>
+            <option value="ocr">Mirage OCR on every page</option>
+          </select>
+        </div>
+
+        <label class="field" for="runtime">Inference runtime</label>
+        <select id="runtime" aria-describedby="runtime-help">
+          <option value="wasm" selected>Official Cactus WebAssembly</option>
+          <option value="guest">Stock Unkernel</option>
+        </select>
+        <p class="hint" id="runtime-help">Runs Mirage directly in a browser worker.</p>
+
+        <div id="needle-input" hidden>
+          <label class="field" for="prompt">Needle prompt</label>
+          <textarea id="prompt" rows="3" maxlength="2048"></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="run" class="primary" disabled>Extract text</button>
+          <button id="cancel" hidden>Cancel active task</button>
+        </div>
+        <div class="activity">
+          <output id="status" role="status" aria-live="polite" aria-atomic="true">Start a local workspace.</output>
+          <progress id="progress" aria-label="OCR progress" hidden></progress>
+        </div>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="result-header">
+          <div>
+            <h2 id="results-title">Extracted text</h2>
+            <p class="hint">Review the text against the original. OCR can make mistakes.</p>
+          </div>
+        </div>
+        <div id="empty-result" class="empty-state">
+          <span class="document-mark" aria-hidden="true">≡</span>
+          <p id="result-placeholder">Select a file and choose Extract text.</p>
+        </div>
+        <div id="pages" class="pages"></div>
+        <button id="approve" hidden>Approve and run this tool call</button>
+
+        <details id="raw-result" hidden>
+          <summary>Raw result</summary>
+          <pre id="result" aria-label="Raw inference result" tabindex="0"></pre>
+        </details>
+        <details id="export-tools" hidden>
+          <summary>Export or save result</summary>
+          <div class="export">
+            <label class="field">Filename <input id="filename" value="result" maxlength="100"></label>
+            <label class="field">Format
+              <select id="format"><option>JSON</option><option>TXT</option><option>Markdown</option></select>
+            </label>
+            <button id="export">Download</button>
+            <button id="save-result">Save result to workspace</button>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel tools-panel" id="workspace-tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Workspace tools</h2>
+      <details>
+        <summary>Models and input files</summary>
+        <div id="models" class="model-buttons"></div>
+        <button id="save-input">Save input to workspace</button>
+      </details>
+      <details>
+        <summary>Unkernel guest</summary>
+        <div class="row">
+          <button id="boot">Start guest</button>
+          <output id="network">Guest network disabled</output>
+        </div>
+        <label class="field">Wisp relay URL <input id="relay" type="url" placeholder="wss://"></label>
+        <div class="row">
+          <button id="enable-network">Enable guest networking</button>
+          <button id="disable-network">Disable guest networking</button>
+        </div>
+        <label class="field">Guest shell command <input id="command" spellcheck="false"></label>
+        <div class="row">
+          <button id="shell">Run shell command</button>
+          <button id="install-git">Install Git in the guest</button>
+        </div>
+        <pre id="terminal" aria-label="Guest command output" tabindex="0"></pre>
+        <button id="list">List saved files</button>
+        <ul id="files"></ul>
+        <p class="hint" id="browser-status">The guest browser is unavailable in this build.</p>
+        <button id="github">Open GitHub in a regular tab</button>
+      </details>
+      <details>
+        <summary>Benchmarks and workspace controls</summary>
+        <ul class="benchmarks">
+          <li><a href="./wasm-benchmark.html">WebAssembly benchmark</a></li>
+          <li><a href="../browser.html">Unkernel benchmark</a></li>
+          <li><a href="./models-benchmark.html">Whistle and Needle benchmarks</a></li>
+        </ul>
+        <button id="stop" class="danger">Stop workspace</button>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="erase">
+    <form method="dialog">
+      <h2>Erase stopped workspace?</h2>
+      <p>This deletes downloaded model weights, temporary files and inference results, saved workspace files, persistent virtual disks, and application caches and session data.</p>
+      <div class="row">
+        <button value="cancel" autofocus>Keep saved data</button>
+        <button value="erase" class="danger">Permanently erase</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

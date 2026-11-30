@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whistle and Needle benchmarks</title>
+<link rel="stylesheet" href="./workspace.css">
+<main>
+<h1>Whistle and Needle benchmarks</h1>
+<label>Runtime <select id="target"><option value="guest">Stock Unkernel</option><option value="wasm">Official Cactus WebAssembly</option></select></label>
+<button id="run">Run fixed fixtures</button>
+<button id="save" disabled>Download raw benchmark JSON</button>
+<pre id="output" role="status"></pre>
+<script type="module" src="./models-benchmark.mjs"></script>
+</main>

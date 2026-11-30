@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Unkernel Mirage feasibility</title><h1>Stock Unkernel Mirage benchmark</h1>
+<button id="save" disabled>Download raw benchmark JSON</button>
+<pre id="result">Booting</pre>
+<script type="module">
+import {localDownload} from './workspace/files.mjs';
+import {createKernel} from './node_modules/unkernel/dist/web.mjs';
+const display = document.querySelector('#result');
+const save = document.querySelector('#save');
+save.onclick = () => localDownload(new Blob([display.textContent], { type: 'application/json' }), 'unkernel-mirage-raw.json');
+const smoke = new URLSearchParams(location.search).has('smoke');
+const pages = smoke ? ['fixture/smoke.rgb'] : Array.from({length: 5}, (_, index) => 'fixture/page-' + (index + 1) + '.rgb');
+const names = ['mirage-probe', 'libcactus.so', 'mirage.cact', ...pages];
+let vm;
+const deadline = AbortSignal.timeout(300_000);
+try {
+  const files = Object.fromEntries(await Promise.all(names.map(async name => {
+    const response = await fetch(name, { signal: deadline });
+    if (!response.ok) throw Error(name + ': ' + response.status);
+    return [name.split('/').at(-1), new Uint8Array(await response.arrayBuffer())];
+  })));
+  vm = await createKernel({distro: new URL('debian.erofs', location.href).href, mounts: {'/mnt/input': files}});
+  const results = [];
+  for (const [cmd, args] of [
+    ['uname', ['-m']],
+    ['ip', ['route']],
+    ['cp', ['/mnt/input/mirage-probe','/tmp/mirage-probe']],
+    ['chmod', ['755','/tmp/mirage-probe']],
+    ['env', ['LD_LIBRARY_PATH=/mnt/input','/tmp/mirage-probe','/mnt/input/mirage.cact',...(smoke ? ['768', '300'] : ['1190', '1684']), ...pages.map(page => '/mnt/input/' + page.split('/').at(-1))]]
+  ]) {
+    const start = performance.now();
+    const result = await vm.exec(cmd, args, { signal: deadline });
+    results.push({cmd,args,elapsedMs: Math.round(performance.now() - start),...result});
+    display.textContent = JSON.stringify(results, null, 2);
+    if (result.exitCode !== 0) break;
+  }
+} catch (error) {
+  display.textContent = String(error);
+} finally {
+  try {
+    await vm?.stop();
+  } catch (error) {
+    display.textContent += "\nGuest stop failed: " + error;
+  }
+}
+display.dataset.finished = 'true';
+save.disabled = false;
+</script>
