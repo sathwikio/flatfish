@@ -15,7 +15,7 @@ Open [the workspace](http://127.0.0.1:8080/workspace/index.html) in Chrome. Prep
 
 The `fixture/` directory includes an image-only scan and a digital supplier invoice. Use the invoice to check PDF text extraction. Its expected total is CAD 242.95, with quantities 24, 8, and 12.
 
-Run the invoice and tool-policy tests with `node --test tests/*.test.mjs`. See [device test notes](DEVICE_TEST.md) and [development benchmark results](RESULTS.md) for the original test setup. The local captures and runtime downloads stay outside Git.
+Run the invoice and tool-policy tests with `npm test`. With the loopback server and Chrome available, run `npm run test:browser` for the browser smoke test. It starts a separate Chrome profile for the persistence and erase checks. See [device test notes](DEVICE_TEST.md) and [development benchmark results](RESULTS.md) for the original test setup. The local captures and runtime downloads stay outside Git.
 
 ## Review a sample invoice
 
