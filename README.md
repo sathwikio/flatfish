@@ -15,6 +15,12 @@ Open [the workspace](http://127.0.0.1:8080/workspace/index.html) in Chrome. Prep
 
 The `fixture/` directory includes an image-only scan and a digital supplier invoice. Use the invoice to check PDF text extraction. Its expected total is CAD 242.95, with quantities 24, 8, and 12.
 
-Run the tool-policy tests with `node --test tests/tools.test.mjs`. See [device test notes](DEVICE_TEST.md) and [development benchmark results](RESULTS.md) for the original test setup. The local captures and runtime downloads stay outside Git.
+Run the invoice and tool-policy tests with `node --test tests/*.test.mjs`. See [device test notes](DEVICE_TEST.md) and [development benchmark results](RESULTS.md) for the original test setup. The local captures and runtime downloads stay outside Git.
 
-Production remains **NO-GO**. The D1 benchmark correction still needs verification. Invoice decision routing and fx orchestration remain open.
+## Review a sample invoice
+
+Extract the invoice, then select **Check invoice**. The checks cover the sample CAD layout, required fields, and arithmetic. The app routes missing or inconsistent values to **Needs manual review**. **Ready for review** still requires a person to review the original.
+
+Select **Compare Needle suggestion** to compare the model with the checks. The suggestion has no effect on the review outcome or workspace files.
+
+Production remains **NO-GO**. The fixed benchmark completed on both runtimes. In the file-tool test, Needle chose the expected tool for two of three prompts on each runtime. The fx launcher in Flatfish’s Unkernel guest needs network access to install the binary. The guest starts with networking disabled.

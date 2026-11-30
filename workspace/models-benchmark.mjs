@@ -7,8 +7,8 @@ const output = document.querySelector('#output');
 const run = document.querySelector('#run');
 const save = document.querySelector('#save');
 
-async function asset(path) {
-  const response = await fetch('../fixture/' + path);
+async function fetchFixture(path, signal) {
+  const response = await fetch('../fixture/' + path, { signal });
   if (!response.ok) throw new Error('Fixture unavailable: ' + path);
   return response;
 }
@@ -32,9 +32,9 @@ run.onclick = async () => {
         if (target === 'guest') await client.call('boot', { benchmark: true });
         output.textContent = 'Loading ' + name;
         const started = performance.now();
-        const asset = await fetch(modelURL(name), { cache: 'no-store', signal });
-        if (!asset.ok) throw new Error('Model asset: HTTP ' + asset.status);
-        const weights = new Uint8Array(await asset.arrayBuffer());
+        const weightResponse = await fetch(modelURL(name), { cache: 'no-store', signal });
+        if (!weightResponse.ok) throw new Error('Model asset: HTTP ' + weightResponse.status);
+        const weights = new Uint8Array(await weightResponse.arrayBuffer());
         await verifyModel(name, weights);
         const weightReadMs = performance.now() - started;
         const modelBytes = weights.byteLength;
@@ -42,13 +42,13 @@ run.onclick = async () => {
         const record = { name, modelBytes, weightReadMs, ...loaded, trials: [] };
         results.push(record);
         if (name === 'Whistle') {
-          const file = await (await asset('whistle.wav')).blob();
+          const file = await (await fetchFixture('whistle.wav', signal)).blob();
           const inputStart = performance.now();
           const samples = await audioSamples(file, signal);
           const response = await client.call('transcribe', { samples }, [samples.buffer]);
           record.trials.push({ ...response, totalMs: performance.now() - inputStart });
         } else {
-          const prompts = await (await asset('needle.json')).json();
+          const prompts = await (await fetchFixture('needle.json', signal)).json();
           for (const { prompt, expected } of prompts) {
             const inputStart = performance.now();
             const response = await client.call('propose', { prompt, tools });

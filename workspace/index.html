@@ -73,6 +73,16 @@
           <p id="result-placeholder">Select a file and choose Extract text.</p>
         </div>
         <div id="pages" class="pages"></div>
+        <section id="invoice-review" class="page" aria-labelledby="invoice-title" hidden>
+          <header><h3 id="invoice-title">Invoice review</h3></header>
+          <p class="hint">For CAD invoices in the sample format. Compare the result with the original before acting.</p>
+          <div class="invoice-actions">
+            <button id="check-invoice">Check invoice</button>
+            <button id="compare-needle" hidden>Compare Needle suggestion</button>
+          </div>
+          <p id="invoice-outcome" role="status"></p>
+          <p id="needle-outcome" role="status"></p>
+        </section>
         <button id="approve" hidden>Approve and run this tool call</button>
 
         <details id="raw-result" hidden>
