@@ -1,8 +1,12 @@
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
 
-const engine = 'https://huggingface.co/Cactus-Compute/cactus/resolve/7a7cdaecce37d83bea9060a1b8be81daba02c00c/releases/4.2.2/wasm/';
+const release = 'https://huggingface.co/Cactus-Compute/cactus/resolve/7a7cdaecce37d83bea9060a1b8be81daba02c00c/releases/4.2.2/';
+const engine = release + 'wasm/';
 const weights = 'https://huggingface.co/Cactus-Compute/mirage/resolve/76c1e9e53381aca8fc3843c636216c96ff220122/';
 const assets = [
   ['vendor/cactus/cactus.js', engine + 'cactus.js', '5c86183d227d5a4a82f7cc80079fff3d85543841c7086a357953218a4a7f0912'],
@@ -36,7 +40,37 @@ for (const [path, url, expected] of assets) {
   console.log('Verified ' + path);
 }
 
-// Copy the browser SDK. The kernel and guest disk come from the file picker.
+const libraryHash = 'ab80d4be971aaded776330ce9a5541c57c99406199ee5c68d48dd7e42e8d2b12';
+const bridgeHash = 'd0dee1e3a7709408e677cc2027d0b88c337fe3c791e788ed2db9540829ba572f';
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+if (sha256(await readFile('dist/guest/guest-bridge')) !== bridgeHash) throw new Error('Checksum mismatch for guest bridge');
+
+let library;
+if (process.env.FLATFISH_ASSET_SOURCE) {
+  library = await readFile(join(process.env.FLATFISH_ASSET_SOURCE, 'libcactus.so'));
+} else {
+  const wheel = 'cactus_runtime-4.2.2-py3-none-manylinux2014_aarch64.whl';
+  const response = await fetch(release + 'python/' + wheel, { signal: AbortSignal.timeout(90000) });
+  if (!response.ok) throw new Error('Cactus Linux wheel download failed with HTTP ' + response.status);
+  const archive = Buffer.from(await response.arrayBuffer());
+  if (sha256(archive) !== '835f97473f618e9c78d0453c71bada103aa67cdae5f7b12b425414cf8e8bed7d') {
+    throw new Error('Checksum mismatch for Cactus Linux wheel');
+  }
+  const temp = await mkdtemp(join(tmpdir(), 'flatfish-wheel-'));
+  try {
+    const file = join(temp, wheel);
+    await writeFile(file, archive);
+    const unzip = promisify(execFile);
+    const result = await unzip('unzip', ['-p', file, 'cactus/libcactus.so'], { encoding: 'buffer', maxBuffer: 4 * 1024 * 1024 });
+    library = result.stdout;
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+if (sha256(library) !== libraryHash) throw new Error('Checksum mismatch for guest Cactus library');
+await writeFile('dist/guest/libcactus.so', library);
+
+// Serve only the browser SDK. Fetch the kernel and distro from their published sources.
 const guestRoot = process.env.FLATFISH_UNKERNEL_ROOT ?? 'node_modules/unkernel';
 const guestDestination = 'dist/vendor/unkernel';
 await mkdir(join(guestDestination, 'dist', '_chunks'), { recursive: true });

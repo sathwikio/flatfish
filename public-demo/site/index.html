@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Run Cactus models in your browser and measure each run.">
   <title>Flatfish</title>
+  <link rel="icon" type="image/png" href="./flatfish-icon.png">
   <link rel="stylesheet" href="./flatfish.css">
   <script type="module" src="./workspace/demo.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#workbench">Skip to workbench</a>
   <header class="masthead">
-    <h1>flatfish</h1>
+    <h1><img src="./flatfish-icon.png" alt="" width="28" height="28">flatfish</h1>
     <a href="https://github.com/sathwikio/flatfish">Source <span aria-hidden="true">↗</span></a>
   </header>
   <main id="workbench">
@@ -37,10 +38,18 @@
       </div>
       <p class="muted">Suspend pauses the guest. Reboot and reset clear the last result and unload the model. Cached weights stay. Reset selects Browser worker.</p>
       <div id="guest-setup" hidden>
-        <label for="guest-files">Select guest files</label>
-        <input id="guest-files" type="file" multiple aria-describedby="guest-help">
-        <button id="start-guest" type="button" disabled>Start guest</button>
-        <p id="guest-help" class="muted">Use unkernel.wasm, debian.erofs, guest-bridge, and libcactus.so from the Flatfish device test. You can select the files in more than one step.</p>
+        <p id="guest-help" class="muted">Download the official Unkernel release’s <a href="https://github.com/pithings/unkernel/releases/download/v0.3.0-261129-61519ce/debian.erofs">Debian 13 guest image</a> (78 MB). Select it below. Flatfish downloads the Unkernel kernel and runs Linux in this tab.</p>
+        <div class="guest-controls">
+          <label for="guest-files">Debian image</label>
+          <input id="guest-files" type="file" accept=".erofs" aria-describedby="guest-help">
+          <button id="start-guest" type="button" disabled>Start Debian guest</button>
+        </div>
+        <details id="guest-manual">
+          <summary>Use a downloaded kernel</summary>
+          <p class="muted">If the kernel download fails, get <a href="https://cdn.jsdelivr.net/npm/unkernel@0.3.0-261129-61519ce/dist/unkernel.wasm" download>the pinned Unkernel kernel</a> and select it below.</p>
+          <label for="guest-kernel">Unkernel kernel</label>
+          <input id="guest-kernel" type="file" accept=".wasm">
+        </details>
         <p id="guest-file-status" class="muted" role="status"></p>
       </div>
     </section>

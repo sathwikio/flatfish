@@ -17,7 +17,11 @@ let runtime = 'wasm';
 let guest;
 let guestState = '';
 const guestFiles = {};
-const guestFileNames = ['unkernel.wasm', 'debian.erofs', 'guest-bridge', 'libcactus.so'];
+const guestSources = {
+  'unkernel.wasm': 'https://cdn.jsdelivr.net/npm/unkernel@0.3.0-261129-61519ce/dist/unkernel.wasm',
+  'guest-bridge': './guest/guest-bridge',
+  'libcactus.so': './guest/libcactus.so',
+};
 let outputText = [];
 
 function status(message, error = false) {
@@ -80,16 +84,16 @@ function displayResult(titleText, text, inferenceMs, raw) {
 
 function drawRuntime(busy) {
   const linux = runtime === 'linux';
-  const ready = guestFileNames.every(name => guestFiles[name]);
   el('runtime-wasm').setAttribute('aria-pressed', String(!linux));
   el('runtime-linux').setAttribute('aria-pressed', String(linux));
   el('runtime-status').textContent = linux ? guestState || 'Guest stopped' : 'Browser worker selected';
   el('guest-setup').hidden = !linux || Boolean(guest);
-  el('start-guest').disabled = busy || !ready;
+  el('start-guest').disabled = busy || !guestFiles['debian.erofs'];
   el('guest-files').disabled = busy;
+  el('guest-kernel').disabled = busy;
   el('suspend').disabled = busy || !guest;
   el('suspend').textContent = guestState === 'Guest suspended' ? 'Resume' : 'Suspend';
-  el('reboot').disabled = busy || !linux || !ready;
+  el('reboot').disabled = busy || !guest;
 }
 
 function setBusy(busy) {
@@ -161,15 +165,40 @@ async function unloadModel() {
   loadedModel = undefined;
 }
 
-async function startGuest() {
-  guestState = 'Starting guest…';
-  drawRuntime(true);
-  guest = workerClient(new Worker('./workspace/guest-worker.mjs', { type: 'module' }));
+async function fetchGuestFile(name, url, signal) {
+  if (guestFiles[name]) return guestFiles[name];
+  let response;
   try {
-    await guest.call('boot', guestFiles);
+    response = await fetch(url, { signal });
+    if (response.ok) return await response.blob();
+  } catch {
+    signal.throwIfAborted();
+  }
+  const detail = response ? ' (HTTP ' + response.status + ')' : '';
+  const hint = url.startsWith('https:') ? '. Use the download link under guest files and select the file.' : '. Try again.';
+  throw new Error('Could not download ' + name + detail + hint);
+}
+
+async function startGuest(signal) {
+  el('guest-file-status').textContent = '';
+  guestState = 'Preparing guest files…';
+  drawRuntime(true);
+  try {
+    const files = Object.fromEntries(await Promise.all(Object.entries(guestSources).map(async ([name, url]) =>
+      [name, await fetchGuestFile(name, url, signal)])));
+    files['debian.erofs'] = guestFiles['debian.erofs'];
+    signal.throwIfAborted();
+    guestState = 'Starting guest…';
+    guest = workerClient(new Worker('./workspace/guest-worker.mjs', { type: 'module' }));
+    drawRuntime(true);
+    await guest.call('boot', files);
+    Object.assign(guestFiles, files);
     guestState = 'Guest running';
   } catch (error) {
     stopRuntime();
+    el('guest-file-status').textContent = error.message;
+    el('guest-file-status').dataset.error = 'true';
+    if (error.message.includes('unkernel.wasm')) el('guest-manual').open = true;
     throw error;
   }
 }
@@ -490,26 +519,26 @@ function selectRuntime(next) {
 }
 el('runtime-wasm').onclick = () => selectRuntime('wasm');
 el('runtime-linux').onclick = () => selectRuntime('linux');
-el('guest-files').onchange = event => {
-  for (const file of event.target.files) {
-    if (guestFileNames.includes(file.name)) guestFiles[file.name] = file;
-  }
-  const missing = guestFileNames.filter(name => !guestFiles[name]);
-  el('guest-file-status').textContent = missing.length
-    ? 'Still needed · ' + missing.join(', ')
-    : 'Guest files selected. Start the guest to verify them.';
-  setBusy(false);
-};
+for (const [id, name] of [['guest-files', 'debian.erofs'], ['guest-kernel', 'unkernel.wasm']]) {
+  el(id).onchange = () => {
+    const file = el(id).files[0];
+    if (file) guestFiles[name] = file;
+    else delete guestFiles[name];
+    el('guest-file-status').textContent = file ? 'Selected ' + file.name + '. Flatfish verifies the file before boot.' : '';
+    el('guest-file-status').dataset.error = 'false';
+    setBusy(Boolean(active));
+  };
+}
 el('start-guest').onclick = () => run(startGuest, { modelAction: true });
 el('suspend').onclick = () => run(async () => {
   const suspended = guestState === 'Guest suspended';
   await guest.call(suspended ? 'resume' : 'suspend');
   guestState = suspended ? 'Guest running' : 'Guest suspended';
 }, { modelAction: true });
-el('reboot').onclick = () => run(async () => {
+el('reboot').onclick = () => run(async signal => {
   stopRuntime();
   clearRunResults();
-  await startGuest();
+  await startGuest(signal);
 }, { modelAction: true });
 el('reset').onclick = () => run(async () => {
   stopRuntime();

@@ -12,7 +12,10 @@ https://huggingface.co/Cactus-Compute/mirage
 https://huggingface.co/Cactus-Compute/whistle
 https://huggingface.co/Cactus-Compute/needle3
 
-Flatfish uses the Unkernel browser SDK under the MIT license. See vendor/unkernel/LICENSE-MIT and vendor/unkernel/THIRD-PARTY.md. Flatfish accepts the kernel and guest files from the local device test.
+Flatfish uses the Unkernel browser SDK under the MIT license. See vendor/unkernel/LICENSE-MIT and vendor/unkernel/THIRD-PARTY.md. Flatfish fetches the pinned Unkernel kernel and uses the Debian guest image the visitor selects. Flatfish verifies both checksums before boot. The kernel and guest image are available from their upstream sources.
 https://github.com/pithings/unkernel
+https://github.com/pithings/unkernel/tree/v0.3.0-261129-61519ce
+https://github.com/pithings/unkernel/releases/tag/v0.3.0-261129-61519ce
+https://www.debian.org/legal/licenses/
 
 The sample documents and speech are synthetic.

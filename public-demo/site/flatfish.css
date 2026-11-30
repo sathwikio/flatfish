@@ -123,3 +123,11 @@ footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
   background: #9ed28d;
   vertical-align: .1em;
 }
+
+.masthead h1 { display: flex; align-items: center; gap: .55rem; }
+#guest-manual { margin-top: .6rem; }
+
+.guest-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .8rem; margin-top: .55rem; }
+#guest-setup .guest-controls label { margin: 0; }
+#guest-kernel { max-width: 100%; }
+#guest-file-status[data-error="true"] { color: var(--error); }
