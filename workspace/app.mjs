@@ -2,7 +2,8 @@ import { invoiceFields } from './invoice.mjs';
 import { invoiceDatabaseName, invoiceLabels } from './invoice-store.mjs';
 import { savedInvoices } from './saved-invoices.mjs';
 import { workerClient } from './rpc.mjs';
-import { models, modelWeights, cacheName, modelURL } from './models.mjs';
+import { hasOfflineInvoiceSetup, prepareOfflineInvoices } from './offline-invoices.mjs';
+import { cacheName, cactusWorker, initializeModel, models, modelURL, modelWeights } from './models.mjs';
 import { documentPages, audioSamples, readBlob, warmFileWorker, clearFileWorkers, validName, localDownload } from './files.mjs';
 import { approvedCall, tools } from './tools.mjs';
 
@@ -49,6 +50,7 @@ function update() {
   element('run').disabled ||= needsPrompt ? !element('prompt').value.trim() : !hasFile;
   element('run').textContent = { Mirage: 'Extract text', Whistle: 'Transcribe audio', Needle: 'Propose tool call' }[model];
   element('save-invoice').disabled = !invoices || busy || stopped;
+  element('prepare-offline').disabled = !invoices || busy || stopped;
   element('export').disabled ||= !result;
   element('save-result').disabled ||= !result;
   element('save-input').disabled ||= !element('file').files.length;
@@ -192,11 +194,11 @@ async function loadModel(name, signal) {
     update();
     engine = runtime() === 'guest'
       ? await prepareGuest()
-      : workerClient(new Worker('./cactus-worker.js'));
+      : cactusWorker();
     signal.throwIfAborted();
     if (name === 'Mirage') await warmFileWorker('image', signal);
     if (name === 'Whistle') await warmFileWorker('audio', signal);
-    const loaded = await engine.call('load', { weights, mask: models[name].mask }, [weights.buffer]);
+    const loaded = await initializeModel(engine, name, weights);
     selected = name;
     states[name] = 'Ready';
     setStatus(name + ' ready · asset ' + Math.round(assetMs) + ' ms · model initialization ' +
@@ -211,6 +213,24 @@ async function loadModel(name, signal) {
     }
   }
 }
+
+function checkOfflineSetup(cachedOnly = false) {
+  const status = element('offline-status');
+  const storage = invoices;
+  return start(async signal => {
+    status.textContent = cachedOnly ? 'Checking local invoice assets…' : 'Preparing local assets and Mirage…';
+    try {
+      await prepareOfflineInvoices(storage, signal, { cachedOnly });
+      await refreshStates();
+      signal.throwIfAborted();
+      status.textContent = 'Ready for offline invoice processing.';
+    } catch (error) {
+      status.textContent = signal.aborted ? 'Offline setup was cancelled.' : 'Offline setup could not finish. ' + error.message;
+    }
+  });
+}
+
+element('prepare-offline').onclick = () => checkOfflineSetup();
 
 element('runtime').onchange = () => {
   update();
@@ -513,6 +533,7 @@ element('github').onclick = () => {
 
 element('stop').onclick = () => {
   stopped = true;
+  element('offline-status').textContent = 'Reload the workspace to check offline readiness.';
   invoices?.close();
   invoices = undefined;
   stopWorkers();
@@ -560,22 +581,38 @@ element('erase').onclose = async () => {
   } catch (error) { setStatus('Cleanup incomplete: ' + error.message); }
 };
 
-update();
-if (!navigator.locks) setStatus('This browser cannot lock the workspace. Use a secure context and a supported browser.');
-else navigator.locks.request('cactus-workspace-v1', { ifAvailable: true }, async lock => {
-  if (!lock) { setStatus('The workspace is already open in another tab. Close that tab and reload.'); return; }
-  ownsWorkspace = true;
-  invoices = savedInvoices(element('saved-invoices'));
-  await refreshStates();
-  update();
-  setStatus('Workspace ready. Load a model or start Unkernel.');
-  await new Promise(resolve => { releaseLock = resolve; });
-}).catch(error => setStatus(error.message));
-window.addEventListener('pagehide', () => {
+function closeWorkspace() {
+  if (!ownsWorkspace) return;
   ownsWorkspace = false;
   invoices?.close();
   invoices = undefined;
   stopWorkers();
+}
+
+update();
+if (!navigator.locks) setStatus('This browser cannot lock the workspace. Use a secure context and a supported browser.');
+else navigator.locks.request('cactus-workspace-v1', { ifAvailable: true }, async lock => {
+  if (!lock) { setStatus('The workspace is already open in another tab. Close that tab and reload.'); return; }
+  const locked = new Promise(resolve => { releaseLock = resolve; });
+  ownsWorkspace = true;
+  try {
+    invoices = savedInvoices(element('saved-invoices'));
+    await refreshStates();
+    try {
+      if (await hasOfflineInvoiceSetup()) void checkOfflineSetup(true);
+    } catch (error) {
+      element('offline-status').textContent = 'Could not check offline setup. ' + error.message;
+    }
+    update();
+    setStatus('Workspace ready. Load a model or start Unkernel.');
+    await locked;
+  } finally {
+    closeWorkspace();
+    update();
+  }
+}).catch(error => setStatus(error.message, 'error'));
+window.addEventListener('pagehide', () => {
+  closeWorkspace();
   releaseLock?.();
 });
 window.addEventListener('pageshow', event => {

@@ -111,6 +111,7 @@ export function savedInvoices(panel) {
   void refresh().catch(reportListError);
 
   return {
+    checkStorage: () => worker.call('check'),
     async save(fields, rawText) {
       if (writing) throw new Error('Wait for the backup restore to finish before saving.');
       writing = true;

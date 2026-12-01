@@ -76,6 +76,9 @@ async function run(method, value) {
   const db = loadDatabase(api, bytes);
   try {
     switch (method) {
+      case 'check':
+        db.selectValue('SELECT id FROM invoices LIMIT 1');
+        return;
       case 'list':
         return db.exec(`SELECT id, vendor, invoiceNumber, invoiceDate, currency, invoiceTotal
           FROM invoices

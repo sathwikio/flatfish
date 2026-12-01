@@ -2,33 +2,17 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
+import { openInvoiceProfile, quitInvoiceProfile } from './invoice-browser-profile.mjs';
 import { invoiceFixture as fixture, sparseInvoiceFixture as sparse } from './invoice-fixtures.mjs';
 
 const root = await mkdtemp(join(tmpdir(), 'flatfish-invoices-'));
 const profile = join(root, 'original');
 const backup = join(root, 'backup.sqlite');
-const url = 'http://127.0.0.1:8080/workspace/index.html';
 let context;
 async function open(userDataDir, offline = false) {
-  context = await chromium.launchPersistentContext(userDataDir, {
-    executablePath: process.env.CHROMIUM_PATH,
-    ...(offline ? { proxy: { server: 'http://127.0.0.1:1', bypass: '127.0.0.1' } } : {}),
-  });
-  const page = context.pages()[0] ?? await context.newPage();
-  if (offline) {
-    const external = await context.newPage();
-    try {
-      await assert.rejects(external.goto('https://example.com'), /ERR_PROXY_CONNECTION_FAILED/);
-    } finally {
-      await external.close();
-    }
-  }
-  // Chrome may restore tabs from the previous session. Give this test the workspace lock.
-  for (const tab of context.pages()) if (tab !== page) await tab.close();
-  assert.equal((await page.goto(url)).status(), 200);
-  await page.getByRole('status').filter({ hasText: 'Workspace ready' }).waitFor({ timeout: 10000 });
-  return page;
+  const profile = await openInvoiceProfile(userDataDir, { offline });
+  context = profile.context;
+  return profile.page;
 }
 
 const saved = page => page.getByRole('region', { name: 'Saved invoices' });
@@ -82,8 +66,7 @@ try {
   const raw = await save(page, sparse, { 'Invoice total': '250.00' });
   await save(page, fixture, { 'Vendor name': 'New Supplier', 'Invoice number': 'INV-NEWER' });
   await saved(page).getByRole('button', { name: 'INV-NEWER', exact: true }).waitFor({ timeout: 5000 });
-  await page.goto('about:blank');
-  await context.close();
+  await quitInvoiceProfile(context, page);
 
   page = await open(profile, true);
   await verifyOlder(page, raw);
@@ -94,7 +77,14 @@ try {
   assert.equal((await readFile(backup)).subarray(0, 16).toString(), 'SQLite format 3\0');
   await context.close();
 
-  page = await open(join(root, 'restored'), true);
+  const restoredProfile = join(root, 'restored');
+  page = await open(restoredProfile);
+  const setup = page.getByRole('region', { name: 'Offline invoice setup' });
+  await setup.getByRole('button', { name: 'Prepare offline invoice processing' }).click();
+  await setup.getByText('Ready for offline invoice processing.', { exact: true }).waitFor();
+  await quitInvoiceProfile(context, page);
+
+  page = await open(restoredProfile, true);
   await saved(page).getByText('No saved invoices.', { exact: true }).waitFor();
   await saved(page).getByText('SQLite backup and restore', { exact: true }).click();
   await saved(page).getByLabel('SQLite backup file').setInputFiles(backup);

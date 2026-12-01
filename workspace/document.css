@@ -45,6 +45,9 @@ h1 { font-size: clamp(2.25rem, 6vw, 3.8rem); }
 .field { display: grid; gap: .32rem; margin-block: 1.1rem .35rem; font-size: .9rem; font-weight: 700; }
 .hint { color: var(--muted); font-size: .87rem; margin-top: .35rem; }
 .actions { margin-top: 1.2rem; }
+.offline-setup { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: .85rem; }
+.offline-setup button { margin-top: .65rem; }
+#offline-status { display: block; }
 .activity { margin-top: 1rem; }
 #status { display: block; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
 #status[data-tone="error"] { background: #fbecea; color: #85251d; border-radius: .45rem; padding: .55rem .65rem; }

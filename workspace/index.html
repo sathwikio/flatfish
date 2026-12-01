@@ -46,6 +46,13 @@
         </select>
         <p class="hint" id="runtime-help">Runs Mirage directly in a browser worker.</p>
 
+        <section class="offline-setup" aria-labelledby="offline-setup-title">
+          <h3 id="offline-setup-title">Offline invoice setup</h3>
+          <p class="hint">Keep the local Flatfish server running and use Cactus WebAssembly while offline.</p>
+          <button id="prepare-offline" type="button" disabled>Prepare offline invoice processing</button>
+          <output id="offline-status" class="hint" role="status">Offline setup is incomplete.</output>
+        </section>
+
         <div id="needle-input" hidden>
           <label class="field" for="prompt">Needle prompt</label>
           <textarea id="prompt" rows="3" maxlength="2048"></textarea>
