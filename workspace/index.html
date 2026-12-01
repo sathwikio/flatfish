@@ -72,7 +72,20 @@
           <span class="document-mark" aria-hidden="true">≡</span>
           <p id="result-placeholder">Select a file and choose Extract text.</p>
         </div>
-        <div id="pages" class="pages"></div>
+        <div class="document-review">
+          <div id="pages" class="pages" role="region" aria-label="Raw extracted text"></div>
+          <form id="invoice-review" aria-labelledby="invoice-review-title" hidden>
+            <h3 id="invoice-review-title">Review invoice</h3>
+            <label class="field">Vendor name <input name="vendor" required></label>
+            <label class="field">Invoice number <input name="invoiceNumber" required></label>
+            <label class="field">Invoice date <input name="invoiceDate" type="date" required></label>
+            <label class="field">Due date (optional) <input name="dueDate" type="date"></label>
+            <label class="field">Currency <input name="currency" required></label>
+            <label class="field">Subtotal (optional) <input name="subtotal" inputmode="decimal"></label>
+            <label class="field">Tax total (optional) <input name="taxTotal" inputmode="decimal"></label>
+            <label class="field">Invoice total <input name="invoiceTotal" inputmode="decimal" required></label>
+          </form>
+        </div>
         <button id="approve" hidden>Approve and run this tool call</button>
 
         <details id="raw-result" hidden>

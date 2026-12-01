@@ -1,3 +1,4 @@
+import { invoiceFields } from './invoice.mjs';
 import { workerClient } from './rpc.mjs';
 import { models, modelWeights, cacheName, modelURL } from './models.mjs';
 import { documentPages, audioSamples, readBlob, warmFileWorker, clearFileWorkers, validName, localDownload } from './files.mjs';
@@ -223,6 +224,8 @@ function show(value) {
 
 function resetResults() {
   element('pages').replaceChildren();
+  element('invoice-review').reset();
+  element('invoice-review').hidden = true;
   element('result').textContent = '';
   element('raw-result').hidden = true;
   element('raw-result').open = false;
@@ -266,6 +269,9 @@ function addPage(record, index) {
   section.append(header, content);
   element('pages').append(section);
 }
+
+const invoiceReview = element('invoice-review');
+invoiceReview.onsubmit = event => event.preventDefault();
 
 element('file').onchange = () => {
   fileSelectedAt = element('file').files.length ? performance.now() : undefined;
@@ -314,6 +320,11 @@ element('run').onclick = () => start(async signal => {
       show({ pages: records });
       progress.max = pageCount;
       progress.value = page;
+    }
+    const fields = invoiceFields(records.map(recordText).join('\n'));
+    if (fields) {
+      for (const [name, value] of Object.entries(fields)) invoiceReview.elements.namedItem(name).value = value;
+      invoiceReview.hidden = false;
     }
     setStatus('Extracted ' + records.length + (records.length === 1 ? ' page.' : ' pages.'));
   } else if (method === 'transcribe') {
