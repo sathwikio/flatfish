@@ -1,4 +1,5 @@
 import sqlite3InitModule from '../node_modules/@sqlite.org/sqlite-wasm/dist/index.mjs';
+import { invoiceCsvFields } from './invoice-csv.mjs';
 import { invoiceDatabaseName } from './invoice-store.mjs';
 
 // The v1 SQLite columns determine the backup format independently of the UI.
@@ -84,6 +85,9 @@ async function run(method, value) {
           FROM invoices
           WHERE instr(lower(vendor), lower(?1)) > 0 OR instr(lower(invoiceNumber), lower(?1)) > 0
           ORDER BY id DESC`, { bind: [value], rowMode: 'object', returnValue: 'resultRows' });
+      case 'listInvoiceExportRows':
+        return db.exec(`SELECT ${invoiceCsvFields.join(', ')} FROM invoices ORDER BY id DESC`,
+          { rowMode: 'object', returnValue: 'resultRows' });
       case 'detail':
         return db.selectObject('SELECT * FROM invoices WHERE id = ?', [value]);
       case 'save':

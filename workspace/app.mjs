@@ -1,5 +1,5 @@
 import { invoiceFields } from './invoice.mjs';
-import { invoiceDatabaseName, invoiceLabels } from './invoice-store.mjs';
+import { invoiceAmount, invoiceAmountFields, invoiceDatabaseName, invoiceLabels } from './invoice-store.mjs';
 import { savedInvoices } from './saved-invoices.mjs';
 import { workerClient } from './rpc.mjs';
 import { hasOfflineInvoiceSetup, prepareOfflineInvoices } from './offline-invoices.mjs';
@@ -301,6 +301,15 @@ invoiceReview.onsubmit = event => {
   event.preventDefault();
   if (!invoices || invoiceRawText === undefined) return;
   const fields = Object.fromEntries(Object.keys(invoiceLabels).map(name => [name, invoiceReview.elements.namedItem(name).value]));
+  const invalid = invoiceAmountFields.find(name => {
+    const amount = invoiceAmount(fields[name], fields.currency);
+    return amount === null || (name === 'invoiceTotal' && amount === '');
+  });
+  if (invalid) {
+    setStatus(invoiceLabels[invalid] + ' needs a number, such as 250.75.', 'error');
+    invoiceReview.elements.namedItem(invalid).focus();
+    return;
+  }
   const rawText = invoiceRawText;
   void start(async () => {
     await invoices.save(fields, rawText);

@@ -1,3 +1,4 @@
+import { invoiceCsv } from './invoice-csv.mjs';
 import { localDownload } from './files.mjs';
 import { invoiceLabels } from './invoice-store.mjs';
 import { workerClient } from './rpc.mjs';
@@ -9,6 +10,7 @@ export function savedInvoices(panel) {
   const status = panel.querySelector('#invoice-status');
   const detail = panel.querySelector('#saved-invoice-detail');
   const backup = panel.querySelector('#invoice-backup');
+  const downloadCsv = panel.querySelector('#invoice-csv');
   const restore = panel.querySelector('#invoice-restore');
   const file = restore.elements.backup;
   const restoreButton = restore.querySelector('button');
@@ -79,6 +81,21 @@ export function savedInvoices(panel) {
 
   search.oninput = () => refresh().catch(reportListError);
   detail.querySelector('button').onclick = closeDetail;
+  downloadCsv.onclick = async () => {
+    downloadCsv.disabled = true;
+    try {
+      const invoices = await worker.call('listInvoiceExportRows');
+      const { csv, hasInvalidAmounts } = invoiceCsv(invoices);
+      localDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'flatfish-invoices.csv');
+      message(hasInvalidAmounts
+        ? 'CSV downloaded. Amounts that could not be read as numbers were kept as text.'
+        : 'CSV downloaded.');
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      downloadCsv.disabled = false;
+    }
+  };
   backup.onclick = async () => {
     try {
       const bytes = await worker.call('backup');

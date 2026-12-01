@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openInvoiceProfile, quitInvoiceProfile } from './invoice-browser-profile.mjs';
+import { extractInvoice, saveReviewedInvoice } from './reviewed-invoice-browser.mjs';
 import { invoiceFixture as fixture, sparseInvoiceFixture as sparse } from './invoice-fixtures.mjs';
 
 const root = await mkdtemp(join(tmpdir(), 'flatfish-invoices-'));
@@ -17,14 +18,9 @@ async function open(userDataDir, offline = false) {
 
 const saved = page => page.getByRole('region', { name: 'Saved invoices' });
 async function save(page, buffer, corrections) {
-  await page.getByLabel('PDF or image').setInputFiles({ name: 'invoice.pdf', mimeType: 'application/pdf', buffer });
-  await page.getByRole('button', { name: 'Extract text', exact: true }).click();
-  const review = page.getByRole('form', { name: 'Review invoice' });
-  await review.waitFor();
+  const review = await extractInvoice(page, buffer);
   const expectedRaw = await page.getByRole('region', { name: 'Raw extracted text' }).getByRole('paragraph').textContent();
-  for (const [label, value] of Object.entries(corrections)) await review.getByLabel(label, { exact: true }).fill(value);
-  await review.getByRole('button', { name: 'Save invoice', exact: true }).click({ timeout: 3000 });
-  await saved(page).getByText('Invoice saved.', { exact: true }).waitFor();
+  await saveReviewedInvoice(page, review, corrections);
   return expectedRaw;
 }
 
