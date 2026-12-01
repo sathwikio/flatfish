@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
-const sample = new URL('../fixture/synthetic-supplier-invoice-20261130.pdf', import.meta.url);
+import { invoiceFixture as fixture, sparseInvoiceFixture } from './invoice-fixtures.mjs';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -13,7 +12,6 @@ try {
     await page.getByRole('status').filter({ hasText: 'Extracted 1 page.' }).waitFor();
   };
   const review = page.getByRole('form', { name: 'Review invoice' });
-  const fixture = await readFile(sample);
   await extract({ name: 'invoice.pdf', mimeType: 'application/pdf', buffer: fixture });
   await review.waitFor({ timeout: 2000 });
 
@@ -41,12 +39,7 @@ try {
     assert.equal(await raw.textContent(), originalText, label);
   }
 
-  // Blank out the optional PDF text literals without shifting PDF byte offsets.
-  const sparse = fixture.toString('latin1').replace(
-    /\((?:Due date|2026-12-30|Subtotal|215\.00|HST \\\(13%\\\)|27\.95)\) Tj/g,
-    match => match.replace(/(?<=\().*(?=\) Tj$)/, text => ' '.repeat(text.length)),
-  );
-  await extract({ name: 'invoice-without-optionals.pdf', mimeType: 'application/pdf', buffer: Buffer.from(sparse, 'latin1') });
+  await extract({ name: 'invoice-without-optionals.pdf', mimeType: 'application/pdf', buffer: sparseInvoiceFixture });
   const blankFields = new Set(['Due date (optional)', 'Subtotal (optional)', 'Tax total (optional)']);
   for (const [label, original] of fields) {
     assert.equal(await review.getByLabel(label, { exact: true }).inputValue(), blankFields.has(label) ? '' : original, label);

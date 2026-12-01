@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const mime = { mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', html: 'text/html', wasm: 'application/wasm' };
-const assets = /^\/(?:browser\.html|workspace\/[\w-]+\.(?:html|js|mjs|css)|vendor\/cactus\/cactus\.(?:js|wasm)|guest-bridge|debian\.erofs|mirage-probe|libcactus\.so|mirage\.cact|fixture\/(?:whistle\.wav|needle\.json|reference\.json|(?:page-[1-5]|smoke)\.rgb)|whistle\.cact|needle3\.cact|node_modules\/pdfjs-dist\/build\/pdf(?:\.worker)?\.mjs|node_modules\/unkernel\/dist\/(?:[\w-]+\/)*[\w.-]+\.(?:mjs|wasm))$/;
+const assets = /^\/(?:browser\.html|workspace\/[\w-]+\.(?:html|js|mjs|css)|vendor\/cactus\/cactus\.(?:js|wasm)|guest-bridge|debian\.erofs|mirage-probe|libcactus\.so|mirage\.cact|fixture\/(?:whistle\.wav|needle\.json|reference\.json|(?:page-[1-5]|smoke)\.rgb)|whistle\.cact|needle3\.cact|node_modules\/pdfjs-dist\/build\/pdf(?:\.worker)?\.mjs|node_modules\/@sqlite\.org\/sqlite-wasm\/dist\/(?:index\.mjs|sqlite3\.wasm)|node_modules\/unkernel\/dist\/(?:[\w-]+\/)*[\w.-]+\.(?:mjs|wasm))$/;
 
 createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://127.0.0.1').pathname;
