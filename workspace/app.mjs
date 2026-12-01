@@ -1,5 +1,9 @@
+import { invoiceFields } from './invoice.mjs';
+import { invoiceAmount, invoiceAmountFields, invoiceDatabaseName, invoiceLabels } from './invoice-store.mjs';
+import { savedInvoices } from './saved-invoices.mjs';
 import { workerClient } from './rpc.mjs';
-import { models, modelWeights, cacheName, modelURL } from './models.mjs';
+import { hasOfflineInvoiceSetup, prepareOfflineInvoices } from './offline-invoices.mjs';
+import { cacheName, cactusWorker, initializeModel, models, modelURL, modelWeights } from './models.mjs';
 import { documentPages, audioSamples, readBlob, warmFileWorker, clearFileWorkers, validName, localDownload } from './files.mjs';
 import { approvedCall, tools } from './tools.mjs';
 
@@ -13,6 +17,8 @@ const states = Object.fromEntries(Object.keys(models).map(name => [name, 'Not do
 const buttons = {};
 let selected = null;
 let result = null;
+let invoices;
+let invoiceRawText;
 let fileSelectedAt;
 let proposed = null;
 let guest;
@@ -43,6 +49,8 @@ function update() {
   }
   element('run').disabled ||= needsPrompt ? !element('prompt').value.trim() : !hasFile;
   element('run').textContent = { Mirage: 'Extract text', Whistle: 'Transcribe audio', Needle: 'Propose tool call' }[model];
+  element('save-invoice').disabled = !invoices || busy || stopped;
+  element('prepare-offline').disabled = !invoices || busy || stopped;
   element('export').disabled ||= !result;
   element('save-result').disabled ||= !result;
   element('save-input').disabled ||= !element('file').files.length;
@@ -186,11 +194,11 @@ async function loadModel(name, signal) {
     update();
     engine = runtime() === 'guest'
       ? await prepareGuest()
-      : workerClient(new Worker('./cactus-worker.js'));
+      : cactusWorker();
     signal.throwIfAborted();
     if (name === 'Mirage') await warmFileWorker('image', signal);
     if (name === 'Whistle') await warmFileWorker('audio', signal);
-    const loaded = await engine.call('load', { weights, mask: models[name].mask }, [weights.buffer]);
+    const loaded = await initializeModel(engine, name, weights);
     selected = name;
     states[name] = 'Ready';
     setStatus(name + ' ready · asset ' + Math.round(assetMs) + ' ms · model initialization ' +
@@ -205,6 +213,24 @@ async function loadModel(name, signal) {
     }
   }
 }
+
+function checkOfflineSetup(cachedOnly = false) {
+  const status = element('offline-status');
+  const storage = invoices;
+  return start(async signal => {
+    status.textContent = cachedOnly ? 'Checking local invoice assets…' : 'Preparing local assets and Mirage…';
+    try {
+      await prepareOfflineInvoices(storage, signal, { cachedOnly });
+      await refreshStates();
+      signal.throwIfAborted();
+      status.textContent = 'Ready for offline invoice processing.';
+    } catch (error) {
+      status.textContent = signal.aborted ? 'Offline setup was cancelled.' : 'Offline setup could not finish. ' + error.message;
+    }
+  });
+}
+
+element('prepare-offline').onclick = () => checkOfflineSetup();
 
 element('runtime').onchange = () => {
   update();
@@ -223,6 +249,9 @@ function show(value) {
 
 function resetResults() {
   element('pages').replaceChildren();
+  invoiceRawText = undefined;
+  element('invoice-review').reset();
+  element('invoice-review').hidden = true;
   element('result').textContent = '';
   element('raw-result').hidden = true;
   element('raw-result').open = false;
@@ -266,6 +295,27 @@ function addPage(record, index) {
   section.append(header, content);
   element('pages').append(section);
 }
+
+const invoiceReview = element('invoice-review');
+invoiceReview.onsubmit = event => {
+  event.preventDefault();
+  if (!invoices || invoiceRawText === undefined) return;
+  const fields = Object.fromEntries(Object.keys(invoiceLabels).map(name => [name, invoiceReview.elements.namedItem(name).value]));
+  const invalid = invoiceAmountFields.find(name => {
+    const amount = invoiceAmount(fields[name], fields.currency);
+    return amount === null || (name === 'invoiceTotal' && amount === '');
+  });
+  if (invalid) {
+    setStatus(invoiceLabels[invalid] + ' needs a number, such as 250.75.', 'error');
+    invoiceReview.elements.namedItem(invalid).focus();
+    return;
+  }
+  const rawText = invoiceRawText;
+  void start(async () => {
+    await invoices.save(fields, rawText);
+    setStatus('Invoice saved.');
+  });
+};
 
 element('file').onchange = () => {
   fileSelectedAt = element('file').files.length ? performance.now() : undefined;
@@ -314,6 +364,13 @@ element('run').onclick = () => start(async signal => {
       show({ pages: records });
       progress.max = pageCount;
       progress.value = page;
+    }
+    const rawText = records.map(recordText).join('\n');
+    const fields = invoiceFields(rawText);
+    if (fields) {
+      for (const [name, value] of Object.entries(fields)) invoiceReview.elements.namedItem(name).value = value;
+      invoiceRawText = rawText;
+      invoiceReview.hidden = false;
     }
     setStatus('Extracted ' + records.length + (records.length === 1 ? ' page.' : ' pages.'));
   } else if (method === 'transcribe') {
@@ -485,6 +542,9 @@ element('github').onclick = () => {
 
 element('stop').onclick = () => {
   stopped = true;
+  element('offline-status').textContent = 'Reload the workspace to check offline readiness.';
+  invoices?.close();
+  invoices = undefined;
   stopWorkers();
   result = null;
   element('file').value = '';
@@ -511,36 +571,57 @@ element('erase').onclose = async () => {
   try {
     await active;
     await caches.delete(cacheName);
-    const database = 'kwdisk:cactus-workspace-v1';
-    await new Promise((resolve, reject) => {
-      const request = indexedDB.deleteDatabase(database);
-      request.onsuccess = resolve;
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('A browser connection still holds the workspace disk'));
-    });
+    const databases = ['kwdisk:cactus-workspace-v1', invoiceDatabaseName];
+    for (const database of databases) {
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.deleteDatabase(database);
+        request.onsuccess = resolve;
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('A browser connection still holds a workspace database'));
+      });
+    }
     const remaining = typeof indexedDB.databases === 'function' ? await indexedDB.databases() : null;
-    if (await caches.has(cacheName) || remaining?.some(entry => entry.name === database)) {
+    if (await caches.has(cacheName) || remaining?.some(entry => databases.includes(entry.name))) {
       throw new Error('Application storage remains after cleanup');
     }
     setStatus(remaining
-      ? 'Erased model cache and verified removal of the Unkernel disk. Reload to start again.'
-      : 'Erased model cache and removed the disk database. This browser cannot enumerate databases to verify absence.');
+      ? 'Erased model cache and verified removal of the Unkernel disk and saved invoices. Reload to start again.'
+      : 'Erased model cache and removed the disk and invoice databases. This browser cannot enumerate databases to verify absence.');
   } catch (error) { setStatus('Cleanup incomplete: ' + error.message); }
 };
+
+function closeWorkspace() {
+  if (!ownsWorkspace) return;
+  ownsWorkspace = false;
+  invoices?.close();
+  invoices = undefined;
+  stopWorkers();
+}
 
 update();
 if (!navigator.locks) setStatus('This browser cannot lock the workspace. Use a secure context and a supported browser.');
 else navigator.locks.request('cactus-workspace-v1', { ifAvailable: true }, async lock => {
   if (!lock) { setStatus('The workspace is already open in another tab. Close that tab and reload.'); return; }
+  const locked = new Promise(resolve => { releaseLock = resolve; });
   ownsWorkspace = true;
-  await refreshStates();
-  update();
-  setStatus('Workspace ready. Load a model or start Unkernel.');
-  await new Promise(resolve => { releaseLock = resolve; });
-}).catch(error => setStatus(error.message));
+  try {
+    invoices = savedInvoices(element('saved-invoices'));
+    await refreshStates();
+    try {
+      if (await hasOfflineInvoiceSetup()) void checkOfflineSetup(true);
+    } catch (error) {
+      element('offline-status').textContent = 'Could not check offline setup. ' + error.message;
+    }
+    update();
+    setStatus('Workspace ready. Load a model or start Unkernel.');
+    await locked;
+  } finally {
+    closeWorkspace();
+    update();
+  }
+}).catch(error => setStatus(error.message, 'error'));
 window.addEventListener('pagehide', () => {
-  ownsWorkspace = false;
-  stopWorkers();
+  closeWorkspace();
   releaseLock?.();
 });
 window.addEventListener('pageshow', event => {

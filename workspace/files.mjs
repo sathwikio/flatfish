@@ -65,11 +65,35 @@ async function pdfText(page, pdf, viewport, signal) {
   return rows.map(row => row.items.sort((a, b) => a.x - b.x).map(item => item.text).join(' ')).join('\n');
 }
 
+const pdfWorkerURL = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url);
+
+async function loadPdf() {
+  const pdf = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
+  pdf.GlobalWorkerOptions.workerSrc = pdfWorkerURL.href;
+  return pdf;
+}
+
+export async function prepareOfflinePdf(signal) {
+  const pdf = await loadPdf();
+  signal.throwIfAborted();
+  const worker = new pdf.PDFWorker();
+  let abort;
+  const cancelled = new Promise((_, reject) => {
+    abort = () => reject(signal.reason);
+    signal.addEventListener('abort', abort, { once: true });
+  });
+  try {
+    await Promise.race([worker.promise, cancelled]);
+  } finally {
+    signal.removeEventListener('abort', abort);
+    worker.destroy();
+  }
+}
+
 export async function* documentPages(file, signal, { onPageCount, forceOcr = false } = {}) {
   signal?.throwIfAborted();
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-    const pdf = await import('../node_modules/pdfjs-dist/build/pdf.mjs');
-    pdf.GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
+    const pdf = await loadPdf();
     const bytes = await readBlob(file, signal);
     signal?.throwIfAborted();
     const task = pdf.getDocument({ data: bytes, isEvalSupported: false, useWasm: false });

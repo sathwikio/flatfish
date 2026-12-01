@@ -46,6 +46,13 @@
         </select>
         <p class="hint" id="runtime-help">Runs Mirage directly in a browser worker.</p>
 
+        <section class="offline-setup" aria-labelledby="offline-setup-title">
+          <h3 id="offline-setup-title">Offline invoice setup</h3>
+          <p class="hint">Keep the local Flatfish server running and use Cactus WebAssembly while offline.</p>
+          <button id="prepare-offline" type="button" disabled>Prepare offline invoice processing</button>
+          <output id="offline-status" class="hint" role="status">Offline setup is incomplete.</output>
+        </section>
+
         <div id="needle-input" hidden>
           <label class="field" for="prompt">Needle prompt</label>
           <textarea id="prompt" rows="3" maxlength="2048"></textarea>
@@ -72,7 +79,21 @@
           <span class="document-mark" aria-hidden="true">≡</span>
           <p id="result-placeholder">Select a file and choose Extract text.</p>
         </div>
-        <div id="pages" class="pages"></div>
+        <div class="document-review">
+          <div id="pages" class="pages" role="region" aria-label="Raw extracted text"></div>
+          <form id="invoice-review" aria-labelledby="invoice-review-title" hidden>
+            <h3 id="invoice-review-title">Review invoice</h3>
+            <label class="field">Vendor name <input name="vendor" required></label>
+            <label class="field">Invoice number <input name="invoiceNumber" required></label>
+            <label class="field">Invoice date <input name="invoiceDate" type="date" required></label>
+            <label class="field">Due date (optional) <input name="dueDate" type="date"></label>
+            <label class="field">Currency <input name="currency" required></label>
+            <label class="field">Subtotal (optional) <input name="subtotal" inputmode="decimal"></label>
+            <label class="field">Tax total (optional) <input name="taxTotal" inputmode="decimal"></label>
+            <label class="field">Invoice total <input name="invoiceTotal" inputmode="decimal" required></label>
+            <button id="save-invoice" class="primary" type="submit" disabled>Save invoice</button>
+          </form>
+        </div>
         <button id="approve" hidden>Approve and run this tool call</button>
 
         <details id="raw-result" hidden>
@@ -92,6 +113,42 @@
         </details>
       </section>
     </div>
+
+    <section class="panel tools-panel" id="saved-invoices" aria-labelledby="saved-invoices-title" hidden>
+      <div class="row">
+        <h2 id="saved-invoices-title">Saved invoices</h2>
+        <button id="invoice-csv" type="button">Download all invoices as CSV</button>
+      </div>
+      <label class="field">Search by vendor name or invoice number
+        <input id="invoice-search" type="search">
+      </label>
+      <div class="invoice-table">
+        <table aria-label="Saved invoices">
+          <thead><tr><th scope="col">Vendor name</th><th scope="col">Invoice number</th><th scope="col">Invoice date</th><th scope="col">Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="invoice-empty" class="hint" hidden></p>
+      <p id="invoice-status" role="status"></p>
+      <section id="saved-invoice-detail" aria-labelledby="saved-invoice-title" hidden>
+        <div class="row">
+          <h3 id="saved-invoice-title">Saved invoice details</h3>
+          <button type="button">Close details</button>
+        </div>
+        <div class="saved-invoice-review">
+          <pre tabindex="0" aria-label="Saved raw extracted text"></pre>
+          <div id="saved-invoice-fields"></div>
+        </div>
+      </section>
+      <details>
+        <summary>SQLite backup and restore</summary>
+        <button id="invoice-backup" type="button">Download SQLite backup</button>
+        <form id="invoice-restore">
+          <label class="field">SQLite backup file <input name="backup" type="file" accept=".sqlite,.sqlite3,.db" required></label>
+          <button type="submit">Restore backup</button>
+        </form>
+      </details>
+    </section>
 
     <section class="panel tools-panel" id="workspace-tools" aria-labelledby="tools-title">
       <h2 id="tools-title">Workspace tools</h2>
@@ -137,7 +194,7 @@
   <dialog id="erase">
     <form method="dialog">
       <h2>Erase stopped workspace?</h2>
-      <p>This deletes downloaded model weights, temporary files and inference results, saved workspace files, persistent virtual disks, and application caches and session data.</p>
+      <p>This deletes downloaded model weights, temporary files and inference results, saved workspace files, persistent virtual disks, saved invoices, and application caches and session data.</p>
       <div class="row">
         <button value="cancel" autofocus>Keep saved data</button>
         <button value="erase" class="danger">Permanently erase</button>

@@ -45,6 +45,9 @@ h1 { font-size: clamp(2.25rem, 6vw, 3.8rem); }
 .field { display: grid; gap: .32rem; margin-block: 1.1rem .35rem; font-size: .9rem; font-weight: 700; }
 .hint { color: var(--muted); font-size: .87rem; margin-top: .35rem; }
 .actions { margin-top: 1.2rem; }
+.offline-setup { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: .85rem; }
+.offline-setup button { margin-top: .65rem; }
+#offline-status { display: block; }
 .activity { margin-top: 1rem; }
 #status { display: block; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
 #status[data-tone="error"] { background: #fbecea; color: #85251d; border-radius: .45rem; padding: .55rem .65rem; }
@@ -67,6 +70,13 @@ input::file-selector-button { font: inherit; font-weight: 700; padding: .48rem .
 .result-header { padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
 .empty-state { min-height: 15rem; display: grid; gap: .75rem; align-content: center; justify-items: center; padding: 1.25rem; text-align: center; color: var(--muted); }
 .document-mark { display: grid; place-items: center; width: 2.7rem; height: 3.25rem; border-radius: .5rem; color: var(--accent); background: var(--soft); border: 1px solid var(--border); font-size: 1.75rem; }
+.document-review, .saved-invoice-review { display: grid; gap: 1rem; }
+.document-review:has(#invoice-review:not([hidden])), .saved-invoice-review {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+#invoice-review { margin-top: .85rem; border: 1px solid var(--border); border-radius: .55rem; padding: .85rem; }
+#invoice-review .field { margin-top: .65rem; }
 .page { margin-top: .85rem; overflow: hidden; border: 1px solid var(--border); border-radius: .55rem; }
 .page header { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .45rem .75rem; background: var(--soft); }
 .page h3 { font-size: .95rem; }
@@ -95,3 +105,10 @@ dialog p { margin-block: .7rem; }
   main { padding-top: 1.7rem; }
   .empty-state { min-height: 10rem; }
 }
+
+#save-invoice { margin-top: .75rem; }
+.invoice-table { overflow-x: auto; margin-top: .85rem; }
+.invoice-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.invoice-table :is(th, td) { padding: .55rem; border-bottom: 1px solid var(--border); }
+#invoice-status[data-tone="error"] { color: #85251d; }
+#invoice-status:not(:empty), #saved-invoice-detail { margin-top: .75rem; }

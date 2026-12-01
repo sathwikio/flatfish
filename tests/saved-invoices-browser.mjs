@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openInvoiceProfile, quitInvoiceProfile } from './invoice-browser-profile.mjs';
+import { extractInvoice, saveReviewedInvoice } from './reviewed-invoice-browser.mjs';
+import { invoiceFixture as fixture, sparseInvoiceFixture as sparse } from './invoice-fixtures.mjs';
+
+const root = await mkdtemp(join(tmpdir(), 'flatfish-invoices-'));
+const profile = join(root, 'original');
+const backup = join(root, 'backup.sqlite');
+let context;
+async function open(userDataDir, offline = false) {
+  const profile = await openInvoiceProfile(userDataDir, { offline });
+  context = profile.context;
+  return profile.page;
+}
+
+const saved = page => page.getByRole('region', { name: 'Saved invoices' });
+async function save(page, buffer, corrections) {
+  const review = await extractInvoice(page, buffer);
+  const expectedRaw = await page.getByRole('region', { name: 'Raw extracted text' }).getByRole('paragraph').textContent();
+  await saveReviewedInvoice(page, review, corrections);
+  return expectedRaw;
+}
+
+async function verifyOlder(page, raw) {
+  const invoices = saved(page);
+  const rows = invoices.getByRole('row').filter({ has: page.getByRole('cell') });
+  await rows.nth(1).waitFor({ timeout: 5000 });
+  assert.match(await rows.first().textContent(), /New Supplier.*INV-NEWER.*2026-11-30.*CAD 242\.95/);
+  assert.match(await rows.nth(1).textContent(), /Harbour Paper Supply.*INV-2026-0147.*2026-11-30.*CAD 250\.00/);
+  const search = invoices.getByRole('searchbox');
+  for (const query of ['paper sup', '2026-014']) {
+    await search.fill('');
+    await rows.nth(1).waitFor({ timeout: 5000 });
+    await search.fill(query);
+    await rows.nth(1).waitFor({ state: 'detached' });
+    await invoices.getByRole('button', { name: 'INV-2026-0147', exact: true }).click();
+    const detail = invoices.getByRole('region', { name: 'Saved invoice details' });
+    await detail.waitFor();
+    const values = {
+      'Vendor name': 'Harbour Paper Supply',
+      'Invoice number': 'INV-2026-0147',
+      'Invoice date': '2026-11-30',
+      'Due date (optional)': '',
+      Currency: 'CAD',
+      'Subtotal (optional)': '',
+      'Tax total (optional)': '',
+      'Invoice total': '250.00',
+    };
+    for (const [label, value] of Object.entries(values)) {
+      assert.equal(await detail.getByLabel(label, { exact: true }).inputValue(), value, label);
+    }
+    assert.equal(await detail.getByLabel('Saved raw extracted text').textContent(), raw);
+    await detail.getByRole('button', { name: 'Close details' }).click();
+  }
+}
+
+try {
+  let page = await open(profile);
+  const raw = await save(page, sparse, { 'Invoice total': '250.00' });
+  await save(page, fixture, { 'Vendor name': 'New Supplier', 'Invoice number': 'INV-NEWER' });
+  await saved(page).getByRole('button', { name: 'INV-NEWER', exact: true }).waitFor({ timeout: 5000 });
+  await quitInvoiceProfile(context, page);
+
+  page = await open(profile, true);
+  await verifyOlder(page, raw);
+  await saved(page).getByText('SQLite backup and restore', { exact: true }).click();
+  const downloading = page.waitForEvent('download');
+  await saved(page).getByRole('button', { name: 'Download SQLite backup' }).click();
+  await (await downloading).saveAs(backup);
+  assert.equal((await readFile(backup)).subarray(0, 16).toString(), 'SQLite format 3\0');
+  await context.close();
+
+  const restoredProfile = join(root, 'restored');
+  page = await open(restoredProfile);
+  const setup = page.getByRole('region', { name: 'Offline invoice setup' });
+  await setup.getByRole('button', { name: 'Prepare offline invoice processing' }).click();
+  await setup.getByText('Ready for offline invoice processing.', { exact: true }).waitFor();
+  await quitInvoiceProfile(context, page);
+
+  page = await open(restoredProfile, true);
+  await saved(page).getByText('No saved invoices.', { exact: true }).waitFor();
+  await saved(page).getByText('SQLite backup and restore', { exact: true }).click();
+  await saved(page).getByLabel('SQLite backup file').setInputFiles(backup);
+  page.once('dialog', dialog => dialog.accept());
+  await saved(page).getByRole('button', { name: 'Restore backup' }).click();
+  await saved(page).getByText('Backup restored.', { exact: true }).waitFor();
+  await verifyOlder(page, raw);
+  const backupInput = saved(page).getByLabel('SQLite backup file');
+  await backupInput.setInputFiles({ name: 'invalid.sqlite', mimeType: 'application/vnd.sqlite3', buffer: Buffer.from('Invalid database') });
+  page.once('dialog', dialog => dialog.accept());
+  await saved(page).getByRole('button', { name: 'Restore backup' }).click();
+  await saved(page).getByText(/Could not restore the backup/).waitFor();
+  await saved(page).getByRole('searchbox').fill('');
+  await verifyOlder(page, raw);
+  console.log('Saved invoices passed offline browser restart, search, fresh-profile SQLite restoration, and invalid-backup rejection.');
+} catch (error) {
+  const page = context?.pages()[0];
+  if (page && !page.isClosed()) {
+    console.error('Workspace status:', await page.getByRole('status').allTextContents());
+    console.error('Open tabs:', context.pages().map(tab => tab.url()));
+  }
+  throw error;
+} finally {
+  await context?.close();
+  await rm(root, { recursive: true, force: true });
+}

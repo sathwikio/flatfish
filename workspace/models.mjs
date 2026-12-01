@@ -1,3 +1,5 @@
+import { workerClient } from './rpc.mjs';
+
 export const models = {
   Mirage: { mask: 4, method: 'ocr', file: 'mirage.cact', hash: '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237' },
   Whistle: { mask: 2, method: 'transcribe', file: 'whistle.cact', hash: 'b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb' },
@@ -7,6 +9,14 @@ export const cacheName = 'cactus-workspace-models-v1';
 
 export function modelURL(name) {
   return new URL('../' + models[name].file, import.meta.url).href;
+}
+
+export function cactusWorker() {
+  return workerClient(new Worker(new URL('./cactus-worker.js', import.meta.url)));
+}
+
+export function initializeModel(client, name, weights) {
+  return client.call('load', { weights, mask: models[name].mask }, [weights.buffer]);
 }
 
 export async function modelWeights(name, signal, progress) {

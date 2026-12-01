@@ -15,6 +15,12 @@ Open [the workspace](http://127.0.0.1:8080/workspace/index.html) in Chrome. Prep
 
 The `fixture/` directory includes an image-only scan and a digital supplier invoice. Use the invoice to check PDF text extraction. Its expected total is CAD 242.95, with quantities 24, 8, and 12.
 
+## Prepare invoice processing for offline use
+
+With the internet available, run the setup commands above and open Flatfish in the Chrome profile you plan to use. In **Offline invoice setup**, select **Prepare offline invoice processing**. No invoice is needed for setup. Flatfish checks the locally served PDF and image readers, the browser SQLite database and Cactus WebAssembly. It verifies and caches the Mirage model in this Chrome profile.
+
+Once Flatfish reports **Ready for offline invoice processing**, you can disconnect from the internet. Keep the Flatfish server running on localhost and reopen the same Chrome profile. Select **Official Cactus WebAssembly** to extract scanned invoices. Reviewed invoices and their raw text are saved to the profile’s SQLite database.
+
 Run the tool-policy tests with `node --test tests/tools.test.mjs`. See [device test notes](DEVICE_TEST.md) and [development benchmark results](RESULTS.md) for the original test setup. The local captures and runtime downloads stay outside Git.
 
 Production remains **NO-GO**. The D1 benchmark correction still needs verification. Invoice decision routing and fx orchestration remain open.
