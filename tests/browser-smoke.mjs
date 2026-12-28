@@ -11,20 +11,24 @@ try {
  const results=[];
  const url='http://127.0.0.1:8080/workspace/index.html';
  const status=pattern=>page.locator('#status').filter({hasText:pattern}).waitFor({timeout:60000});
+ const openPanels=()=>page.evaluate(()=>document.querySelectorAll('details').forEach(details=>{details.open=true;}));
  await page.goto(url);
  await status('Workspace ready');
+ await openPanels();
  await page.selectOption('#runtime','wasm');
  await page.getByRole('button',{name:/Mirage/}).click();
  await status('Mirage ready');
  await context.setOffline(true);
  await page.locator('#file').setInputFiles(root+'/fixture/smoke.png');
  await page.locator('#run').click();
+ await openPanels();
  await page.locator('#result').filter({hasText:'Mirage test page 01'}).waitFor({timeout:25000});
  await page.locator('#save-result:enabled').waitFor();
  results.push({test:'Warm offline Mirage image',result:JSON.parse(await page.locator('#result').textContent())});
  await context.setOffline(false);
  await page.locator('#file').setInputFiles(root+'/fixture/scan.pdf');
  await page.locator('#run').click();
+ await openPanels();
  await page.locator('#save-result:enabled').waitFor({timeout:60000});
  const pdf=JSON.parse(await page.locator('#result').textContent());
  assert.equal(pdf.records.length,5);
@@ -35,6 +39,7 @@ try {
  await status('unloaded');
  await page.reload();
  await status('Workspace ready');
+ await openPanels();
  await page.getByRole('button',{name:/Mirage.*cached/}).waitFor();
  await page.locator('#list').click();
  await page.locator('#files li').filter({hasText:'result.json'}).waitFor();
@@ -48,6 +53,7 @@ try {
  await status('Needle ready');
  await page.locator('#prompt').fill('List all saved workspace files.');
  await page.locator('#run').click();
+ await openPanels();
  await page.locator('#approve').waitFor();
  const proposal=JSON.parse(await page.locator('#result').textContent());
  assert.equal(proposal.proposedTool.name,'list_workspace_files');
@@ -61,6 +67,7 @@ try {
  await status('Workspace stopped');
  await page.reload();
  await status('Workspace ready');
+ await openPanels();
  await page.getByRole('button',{name:/Mirage.*cached/}).waitFor();
  await page.locator('#list').click();
  await page.locator('#files li').filter({hasText:'result.json'}).waitFor();
@@ -70,6 +77,7 @@ try {
  await status('verified removal');
  await page.reload();
  await status('Workspace ready');
+ await openPanels();
  await page.getByRole('button',{name:/Mirage.*Not downloaded/}).waitFor();
  await page.locator('#list').click();
  await page.locator('#list:enabled').waitFor();
