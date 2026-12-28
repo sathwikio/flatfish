@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "verify-licenses": "node verify-licenses.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "5.4.624",

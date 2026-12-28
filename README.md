@@ -31,7 +31,10 @@ npm run build
 
 The build downloads the pinned Cactus runtime, models and Unkernel library, verifies their
 checksums, and writes `public-demo/dist/`. It copies the Unkernel SDK files along with
-`LICENSE`, `LICENSE-MIT` and `THIRD-PARTY.md` into `dist/vendor/unkernel/`.
+`LICENSE`, `LICENSE-MIT` and `THIRD-PARTY.md` into `dist/vendor/unkernel/`, and ships
+Flatfish's MIT license as `dist/LICENSE.txt`. Run `npm run verify-licenses` inside
+`public-demo/` after building to check the notices and that the redistributed Unkernel files
+are byte-identical to the pinned npm package.
 
 ## Licenses and third-party notices
 

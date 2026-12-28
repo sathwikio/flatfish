@@ -1,5 +1,6 @@
 Flatfish by Sathwik Golamari
 https://github.com/sathwikio/flatfish
+Flatfish's own source code is licensed under the MIT License; see LICENSE.txt.
 
 Flatfish uses PDF.js from Mozilla and Cactus Runtime 4.2.2 from Cactus Compute.
 The Mirage, Whistle, and Needle 3 model files and runtime are served without modifications.
@@ -16,8 +17,13 @@ Flatfish uses Unkernel (npm package license: MIT AND GPL-2.0-only). Unkernel's S
 are MIT licensed; unkernel's own code and the guest GL renderer (virgl.mjs / virgl.wasm) are
 GPL-2.0-or-later. This site redistributes unmodified Unkernel SDK files under those licenses.
 See vendor/unkernel/LICENSE (GPL-2.0), vendor/unkernel/LICENSE-MIT and
-vendor/unkernel/THIRD-PARTY.md. The corresponding source is available from the upstream
-repository and release below.
+vendor/unkernel/THIRD-PARTY.md.
+
+Corresponding source for the GPL-2.0-or-later Unkernel files (version
+0.3.0-261129-61519ce) is available from the upstream repository and npm tarball:
+https://github.com/pithings/unkernel/tree/v0.3.0-261129-61519ce
+https://registry.npmjs.org/unkernel/-/unkernel-0.3.0-261129-61519ce.tgz
+The files copied into this site are byte-identical to that package.
 
 Flatfish fetches the pinned Unkernel kernel and uses the Debian guest image the visitor
 selects. Flatfish verifies both checksums before boot. The kernel and guest image are
