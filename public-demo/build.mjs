@@ -74,7 +74,7 @@ await writeFile('dist/guest/libcactus.so', library);
 const guestRoot = process.env.FLATFISH_UNKERNEL_ROOT ?? 'node_modules/unkernel';
 const guestDestination = 'dist/vendor/unkernel';
 await mkdir(join(guestDestination, 'dist', '_chunks'), { recursive: true });
-for (const name of ['LICENSE-MIT', 'THIRD-PARTY.md']) {
+for (const name of ['LICENSE', 'LICENSE-MIT', 'THIRD-PARTY.md']) {
   await cp(join(guestRoot, name), join(guestDestination, name));
 }
 for (const name of ['web.mjs', 'virgl.mjs']) {
