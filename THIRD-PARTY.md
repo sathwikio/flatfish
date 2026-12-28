@@ -1,7 +1,7 @@
 # Third-party notices — Flatfish
 
-Flatfish's own source code is not licensed by this file; no project-wide license has been
-granted yet. This file lists the third-party components that Flatfish uses or redistributes
+Flatfish's own source code is licensed under the MIT License (see `LICENSE`); this file lists
+the third-party components that Flatfish uses or redistributes
 and where their license texts are kept.
 
 ## Components
