@@ -18,3 +18,10 @@ The `fixture/` directory includes an image-only scan and a digital supplier invo
 Run the tool-policy tests with `node --test tests/tools.test.mjs`. See [device test notes](DEVICE_TEST.md) and [development benchmark results](RESULTS.md) for the original test setup. The local captures and runtime downloads stay outside Git.
 
 Production remains **NO-GO**. The D1 benchmark correction still needs verification. Invoice decision routing and fx orchestration remain open.
+
+## Licenses and third-party notices
+
+Flatfish's own source code has no project-wide license yet. Third-party components and their
+license texts are listed in [THIRD-PARTY.md](THIRD-PARTY.md). In particular, the optional
+Unkernel guest runtime is `MIT AND GPL-2.0-only`: its SDK is MIT-licensed, while its own code
+and guest GL renderer are GPL-2.0-or-later. See `licenses/` for the full texts.
