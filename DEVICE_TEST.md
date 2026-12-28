@@ -1,10 +1,10 @@
-# Cactus Workspace device test
+# Flatfish device test
 
 This is a local test build. The deployment decision remains NO-GO. The build uses stock Unkernel with the official Cactus ARM64 shared library as the default. Select the official Cactus WebAssembly runtime explicitly for a separate run. The app does not switch runtimes for you.
 
 ## Prepare on the Mac
 
-Install Node.js 24, Python 3, Zig, and the Xcode Command Line Tools. Extract the archive and enter `mirage-feasibility`. Run:
+Install Node.js 24, Python 3, Zig, and the Xcode Command Line Tools. From the repository root, run:
 
 ```sh
 ./prepare.sh
