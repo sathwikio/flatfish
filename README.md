@@ -27,7 +27,7 @@ Production remains **NO-GO**. The fixed benchmark completed on both runtimes. In
 
 ## Licenses and third-party notices
 
-Flatfish's own source code has no project-wide license yet. Third-party components and their
+Flatfish's own source code is licensed under the MIT License (see [LICENSE](LICENSE)). Third-party components and their
 license texts are listed in [THIRD-PARTY.md](THIRD-PARTY.md). In particular, the optional
 Unkernel guest runtime is `MIT AND GPL-2.0-only`: its SDK is MIT-licensed, while its own code
 and guest GL renderer are GPL-2.0-or-later. See `licenses/` for the full texts.
