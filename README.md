@@ -24,3 +24,10 @@ Extract the invoice, then select **Check invoice**. The checks cover the sample 
 Select **Compare Needle suggestion** to compare the model with the checks. The suggestion has no effect on the review outcome or workspace files.
 
 Production remains **NO-GO**. The fixed benchmark completed on both runtimes. In the file-tool test, Needle chose the expected tool for two of three prompts on each runtime. The fx launcher in Flatfish’s Unkernel guest needs network access to install the binary. The guest starts with networking disabled.
+
+## Licenses and third-party notices
+
+Flatfish's own source code has no project-wide license yet. Third-party components and their
+license texts are listed in [THIRD-PARTY.md](THIRD-PARTY.md). In particular, the optional
+Unkernel guest runtime is `MIT AND GPL-2.0-only`: its SDK is MIT-licensed, while its own code
+and guest GL renderer are GPL-2.0-or-later. See `licenses/` for the full texts.
