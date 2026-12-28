@@ -35,7 +35,7 @@ checksums, and writes `public-demo/dist/`. It copies the Unkernel SDK files alon
 
 ## Licenses and third-party notices
 
-Flatfish's own source code has no project-wide license yet. Third-party components and their
+Flatfish's own source code is licensed under the MIT License (see [LICENSE](LICENSE)). Third-party components and their
 license texts are listed in [THIRD-PARTY.md](THIRD-PARTY.md). In particular, the Unkernel
 runtime is `MIT AND GPL-2.0-only`: its SDK is MIT-licensed, while its own code and guest GL
 renderer (`virgl.mjs`, `virgl.wasm`) are GPL-2.0-or-later. The public demo's
